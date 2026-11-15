@@ -77,7 +77,7 @@ public class DataMappings {
         // Special case for players
         try {
             Player player = new ServerPlayer(MinecraftServer.getServer(), (ServerLevel) level, new GameProfile(UUID.randomUUID(), "MappingsGenerator"), ClientInformation.createDefault());
-            ENTITY_DATA_MAPPINGS.put(EntityType.PLAYER, player);
+            ENTITY_DATA_MAPPINGS.put(net.minecraft.world.entity.EntityTypes.PLAYER, player);
             Map<String, EntityDataAccessor<?>> playerDataAccessors = new HashMap<>();
             // its Player class, not the ServerPlayer class
             for (Field declaredField : player.getClass().getSuperclass().getDeclaredFields()) {

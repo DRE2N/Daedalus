@@ -6,7 +6,6 @@ import com.magmaguy.freeminecraftmodels.MetadataHandler;
 import com.magmaguy.freeminecraftmodels.utils.StringToResourcePackFilename;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
-import org.yaml.snakeyaml.external.biz.base64Coder.Base64Coder;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -116,7 +115,7 @@ public class FileModelConverter {
         List<Map<?, ?>> texturesValues = (ArrayList<Map<?, ?>>) map.get("textures");
         for (int i = 0; i < texturesValues.size(); i++) {
             ParsedTexture parsedTexture = new ParsedTexture(texturesValues.get(i), modelName, i);
-            if (parsedTexture.isValid()) parsedTextures.add(new ParsedTexture(texturesValues.get(i), modelName, i));
+            if (parsedTexture.isValid()) parsedTextures.add(parsedTexture);
         }
         return parsedTextures;
     }
@@ -125,7 +124,7 @@ public class FileModelConverter {
         Map<String, Map<String, Object>> texturesMap = new HashMap<>();
         Map<String, Object> textureContents = new HashMap<>();
         for (ParsedTexture parsedTexture : parsedTextures) {
-            textureContents.put("" + parsedTexture.getId(), "erethon:entity/" + modelName + "/" + parsedTexture.getFilename().replace(".png", ""));
+            textureContents.put("" + parsedTexture.getId(), "erethon:item/" + modelName + "/" + parsedTexture.getFilename().replace(".png", ""));
         }
         texturesMap.put("textures", textureContents);
         return texturesMap;

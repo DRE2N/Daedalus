@@ -51,7 +51,7 @@ public class PacketEntity {
     public PacketEntity(EntityType entityType, Location location) {
         synchedEntityData = DataMappings.getSynchedEntityData(entityType);
         this.entityType = entityType;
-        this.entityId = Bukkit.getUnsafe().nextEntityId();
+        this.entityId = Bukkit.getUnsafe().nextEntityId(location.getWorld());
         this.uuid = UUID.randomUUID();
         this.sharedFlags = DataMappings.getAccessor(Entity.class, "DATA_SHARED_FLAGS_ID");
         this.x = location.getX();
@@ -193,14 +193,14 @@ public class PacketEntity {
 
     public Transformation getTransformation() {
         Transformation nms = Display.createTransformation(synchedEntityData);
-        return new Transformation(nms.getTranslation(), nms.getLeftRotation(), nms.getScale(), nms.getRightRotation());
+        return new Transformation(nms.translation(), nms.leftRotation(), nms.scale(), nms.rightRotation());
     }
 
     protected void setTransformation(Transformation transformation) {
-        synchedEntityData.set(DataAccessors.display_translationData, transformation.getTranslation());
-        synchedEntityData.set(DataAccessors.display_leftRotationData, transformation.getLeftRotation());
-        synchedEntityData.set(DataAccessors.display_rightRotationData, transformation.getRightRotation());
-        synchedEntityData.set(DataAccessors.display_scaleData, transformation.getScale());
+        synchedEntityData.set(DataAccessors.display_translationData, transformation.translation());
+        synchedEntityData.set(DataAccessors.display_leftRotationData, transformation.leftRotation());
+        synchedEntityData.set(DataAccessors.display_rightRotationData, transformation.rightRotation());
+        synchedEntityData.set(DataAccessors.display_scaleData, transformation.scale());
         resendEntityDataForAll();
     }
 
@@ -210,41 +210,41 @@ public class PacketEntity {
 
     public void setScale(Vector3f scale) {
         Transformation transformation = getTransformation();
-        Transformation newTransformation = new Transformation(transformation.getTranslation(), transformation.getLeftRotation(), scale, transformation.getRightRotation());
+        Transformation newTransformation = new Transformation(transformation.translation(), transformation.leftRotation(), scale, transformation.rightRotation());
         setTransformation(newTransformation);
     }
 
     public Vector3fc getScale() {
-        return getTransformation().getScale();
+        return getTransformation().scale();
     }
 
     public Vector3fc getTranslation() {
-        return getTransformation().getTranslation();
+        return getTransformation().translation();
     }
 
     public void setTranslation(Vector3f translation) {
         Transformation transformation = getTransformation();
-        Transformation newTransformation = new Transformation(translation, transformation.getLeftRotation(), transformation.getScale(), transformation.getRightRotation());
+        Transformation newTransformation = new Transformation(translation, transformation.leftRotation(), transformation.scale(), transformation.rightRotation());
         setTransformation(newTransformation);
     }
 
     public Quaternionfc getLeftRotation() {
-        return getTransformation().getLeftRotation();
+        return getTransformation().leftRotation();
     }
 
     public void setLeftRotation(Quaternionf rotation) {
         Transformation transformation = getTransformation();
-        Transformation newTransformation = new Transformation(transformation.getTranslation(), rotation, transformation.getScale(), transformation.getRightRotation());
+        Transformation newTransformation = new Transformation(transformation.translation(), rotation, transformation.scale(), transformation.rightRotation());
         setTransformation(newTransformation);
     }
 
     public Quaternionfc getRightRotation() {
-        return getTransformation().getRightRotation();
+        return getTransformation().rightRotation();
     }
 
     public void setRightRotation(Quaternionf rotation) {
         Transformation transformation = getTransformation();
-        Transformation newTransformation = new Transformation(transformation.getTranslation(), transformation.getLeftRotation(), transformation.getScale(), rotation);
+        Transformation newTransformation = new Transformation(transformation.translation(), transformation.leftRotation(), transformation.scale(), rotation);
         setTransformation(newTransformation);
     }
 

@@ -1,6 +1,7 @@
 package com.magmaguy.freeminecraftmodels.animation;
 
 import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
+import org.bukkit.entity.Entity;
 
 import java.util.Optional;
 
@@ -22,9 +23,12 @@ public class WalkState implements IAnimState {
     @Override
     public void update() {
         requestedNext = null;
-        if (!entity.getUnderlyingEntity().isOnGround()) {
+        Entity underlyingEntity = entity.getUnderlyingEntity();
+        if (underlyingEntity == null) return;
+
+        if (!underlyingEntity.isOnGround()) {
             requestedNext = AnimationStateType.JUMP;
-        } else if (entity.getUnderlyingEntity().getVelocity().length() <= .08) {
+        } else if (underlyingEntity.getVelocity().length() <= .08) {
             requestedNext = AnimationStateType.IDLE;
         }
     }

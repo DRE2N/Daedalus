@@ -5,6 +5,7 @@ import com.mojang.math.Transformation;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -19,7 +20,7 @@ public class PacketBoneEntity extends PacketEntity {
     private net.minecraft.world.item.ItemStack item;
 
     public PacketBoneEntity(Location location) {
-        super(EntityType.ITEM_DISPLAY, location);
+        super(EntityTypes.ITEM_DISPLAY, location);
     }
 
     public void initializeModel(String modelID) {
@@ -55,7 +56,7 @@ public class PacketBoneEntity extends PacketEntity {
         Transformation newTransformation = new Transformation(
                 new Vector3f(0, 0, 0),
                 quaternionf,
-                currentTransform.getScale(),
+                currentTransform.scale(),
                 new Quaternionf(0, 0, 0, 1)
         );
         setTransformation(newTransformation);
@@ -69,10 +70,10 @@ public class PacketBoneEntity extends PacketEntity {
                 Math.toDegrees(eulerAngle.getZ()));
         Transformation currentTrans = getTransformation();
         Transformation transformation = new Transformation(
-                currentTrans.getTranslation(),
+                currentTrans.translation(),
                 quaternionf,
                 new Vector3f(scale, scale, scale),
-                currentTrans.getRightRotation()
+                currentTrans.rightRotation()
         );
         setTransformation(transformation);
     }
@@ -85,10 +86,10 @@ public class PacketBoneEntity extends PacketEntity {
                 Math.toDegrees(eulerAngle.getZ()));
         Transformation currentTrans = getTransformation();
         Transformation transformation = new Transformation(
-                currentTrans.getTranslation(),
+                currentTrans.translation(),
                 quaternionf,
                 new Vector3f(scale, scale, scale),
-                currentTrans.getRightRotation()
+                currentTrans.rightRotation()
         );
         setTransformation(transformation);
     }
@@ -103,7 +104,7 @@ public class PacketBoneEntity extends PacketEntity {
                 translation,
                 quaternionf,
                 new Vector3f(scale, scale, scale),
-                currentTrans.getRightRotation()
+                currentTrans.rightRotation()
         );
         setTransformation(transformation);
     }

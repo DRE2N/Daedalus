@@ -30,7 +30,7 @@ import org.bukkit.event.Listener;
 
 import java.util.Random;
 
-public final class Daedalus extends EPlugin implements Listener, CommandExecutor {
+public final class Daedalus extends EPlugin implements CommandExecutor {
 
     public static Daedalus plugin;
 
@@ -58,7 +58,6 @@ public final class Daedalus extends EPlugin implements Listener, CommandExecutor
         Bukkit.getPluginManager().registerEvents(new EntityTeleportEvent(), this);
         Bukkit.getPluginManager().registerEvents(new DynamicEntity.ModeledEntityEvents(), this);
         Bukkit.getPluginManager().registerEvents(new InteractionComponent.InteractionComponentEvents(), this);
-        Bukkit.getPluginManager().registerEvents(this, this);
         OutputFolder.zipResourcePack();
 
         ModeledEntitiesClock.start();

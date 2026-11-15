@@ -13,7 +13,7 @@ import org.joml.Vector3f;
 public class PacketTextDisplayEntity extends PacketEntity {
 
     public PacketTextDisplayEntity(Location location) {
-        super(EntityType.TEXT_DISPLAY, location);
+        super(net.minecraft.world.entity.EntityTypes.TEXT_DISPLAY, location);
     }
 
     public void setText(Component text) {
@@ -37,7 +37,7 @@ public class PacketTextDisplayEntity extends PacketEntity {
                 Math.toDegrees(eulerAngle.getY()),
                 Math.toDegrees(eulerAngle.getZ()));
         Transformation transformation = getTransformation();
-        transformation = new Transformation(transformation.getTranslation(), quaternionf, new Vector3f(scale,scale,scale), transformation.getRightRotation());
+        transformation = new Transformation(transformation.translation(), quaternionf, new Vector3f(scale,scale,scale), transformation.rightRotation());
         setTransformation(transformation);
     }
 
@@ -47,7 +47,7 @@ public class PacketTextDisplayEntity extends PacketEntity {
                 Math.toDegrees(eulerAngle.getY()),
                 Math.toDegrees(eulerAngle.getZ()));
         Transformation transformation = getTransformation();
-        transformation = new Transformation(transformation.getTranslation(), quaternionf, new Vector3f(scale,scale,scale), transformation.getRightRotation());
+        transformation = new Transformation(transformation.translation(), quaternionf, new Vector3f(scale,scale,scale), transformation.rightRotation());
         setTransformation(transformation);
     }
 }
