@@ -44,6 +44,8 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
         plugin = this;
     }
 
+    private final MountRenderer mounts = new MountRenderer();
+
     @Override
     public void onEnable() {
         super.onEnable();
@@ -52,6 +54,8 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
         DefaultConfig.initializeConfig();
         OutputFolder.initializeConfig();
         ModelsFolder.initializeConfig();
+        Bukkit.getPluginManager().registerEvents(mounts, this);
+        Bukkit.getScheduler().runTaskTimer(this, mounts, 1, 1);
         Bukkit.getPluginManager().registerEvents(new ModeledEntityEvents(), this);
         Bukkit.getPluginManager().registerEvents(new OBBHitDetection(), this);
         Bukkit.getPluginManager().registerEvents(new PropEntity.PropEntityEvents(), this);
@@ -71,6 +75,7 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
 
     @Override
     public void onDisable() {
+        mounts.shutdown();
         FileModelConverter.shutdown();
         ModeledEntity.shutdown();
         ModeledEntitiesClock.shutdown();

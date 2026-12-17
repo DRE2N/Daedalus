@@ -62,7 +62,7 @@ public class DataMappings {
                     EntityDataAccessor<?> accessor = (EntityDataAccessor<?>) declaredField.get(entity);
                     dataAccessors.put(declaredField.getName(), accessor);
                     if (accessor != null) {
-                        Daedalus.log("[DataMappings] Found data accessor " + declaredField.getName() + " for " + type.getDescriptionId());
+                        Daedalus.plugin.getLogger().fine("[DataMappings] Found data accessor " + declaredField.getName() + " for " + type.getDescriptionId());
                     } else {
                         Daedalus.log("[DataMappings] Found null data accessor " + declaredField.getName() + " for " + type.getDescriptionId());
                     }
@@ -92,7 +92,7 @@ public class DataMappings {
                     EntityDataAccessor<?> accessor = (EntityDataAccessor<?>) declaredField.get(player);
                     playerDataAccessors.put(declaredField.getName(), accessor);
                     if (accessor != null) {
-                        Daedalus.log("[DataMappings] Found data accessor " + declaredField.getName() + " for Player");
+                        Daedalus.plugin.getLogger().fine("[DataMappings] Found data accessor " + declaredField.getName() + " for Player");
                     } else {
                         Daedalus.log("[DataMappings] Found null data accessor " + declaredField.getName() + " for Player");
                     }
@@ -117,7 +117,7 @@ public class DataMappings {
                     EntityDataAccessor<?> accessor = (EntityDataAccessor<?>) declaredField.get(player);
                     avatarDataAccessors.put(declaredField.getName(), accessor);
                     if (accessor != null) {
-                        Daedalus.log("[DataMappings] Found data accessor " + declaredField.getName() + " for Avatar");
+                        Daedalus.plugin.getLogger().fine("[DataMappings] Found data accessor " + declaredField.getName() + " for Avatar");
                     } else {
                         Daedalus.log("[DataMappings] Found null data accessor " + declaredField.getName() + " for Avatar");
                     }
@@ -142,7 +142,7 @@ public class DataMappings {
                 EntityDataAccessor<?> accessor = (EntityDataAccessor<?>) declaredField.get(Entity.class);
                 entityDataAccessors.put(declaredField.getName(), accessor);
                 if (accessor != null) {
-                    Daedalus.log("[DataMappings] Found data accessor " + declaredField.getName() + " for Entity base");
+                    Daedalus.plugin.getLogger().fine("[DataMappings] Found data accessor " + declaredField.getName() + " for Entity base");
                 } else {
                     Daedalus.log("[DataMappings] Found null data accessor " + declaredField.getName() + " for Entity base");
                 }
@@ -164,7 +164,7 @@ public class DataMappings {
                 EntityDataAccessor<?> accessor = (EntityDataAccessor<?>) declaredField.get(LivingEntity.class);
                 livingDataAccessors.put(declaredField.getName(), accessor);
                 if (accessor != null) {
-                    Daedalus.log("[DataMappings] Found data accessor " + declaredField.getName() + " for LivingEntity base");
+                    Daedalus.plugin.getLogger().fine("[DataMappings] Found data accessor " + declaredField.getName() + " for LivingEntity base");
                 } else {
                     Daedalus.log("[DataMappings] Found null data accessor " + declaredField.getName() + " for LivingEntity base");
                 }
@@ -186,7 +186,7 @@ public class DataMappings {
                 EntityDataAccessor<?> accessor = (EntityDataAccessor<?>) declaredField.get(Display.class);
                 displayDataAccessors.put(declaredField.getName(), accessor);
                 if (accessor != null) {
-                    Daedalus.log("[DataMappings] Found data accessor " + declaredField.getName() + " for Display base");
+                    Daedalus.plugin.getLogger().fine("[DataMappings] Found data accessor " + declaredField.getName() + " for Display base");
                 } else {
                     Daedalus.log("[DataMappings] Found null data accessor " + declaredField.getName() + " for Display base");
                 }

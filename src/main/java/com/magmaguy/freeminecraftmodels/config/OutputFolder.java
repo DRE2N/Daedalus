@@ -26,6 +26,19 @@ public class OutputFolder {
         mainFolder.mkdir();
         generateDirectory(baseDirectory + File.separatorChar + "Daedalus" + File.separatorChar + "assets" + File.separatorChar + "erethon" + File.separatorChar + "textures");
         generateDirectory(baseDirectory + File.separatorChar + "Daedalus" + File.separatorChar + "assets" + File.separatorChar + "erethon" + File.separatorChar + "models");
+        var assets = mainFolder.toPath().resolve("Daedalus/assets/erethon");
+        try (var index = MetadataHandler.PLUGIN.getResource("mounts/index.txt")) {
+            for (String file : new String(java.util.Objects.requireNonNull(index).readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8).lines().toList()) {
+                var target = assets.resolve(file);
+                Files.createDirectories(target.getParent());
+                try (var resource = MetadataHandler.PLUGIN.getResource("mounts/" + file)) {
+                    Files.copy(java.util.Objects.requireNonNull(resource), target, StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        } catch (java.io.IOException error) {
+            throw new java.io.UncheckedIOException("Could not export mount models", error);
+        }
         generateFileFromResources("pack.mcmeta", baseDirectory + File.separatorChar + "Daedalus" + File.separatorChar + "pack.mcmeta");
     }
 
@@ -39,6 +52,11 @@ public class OutputFolder {
         if (!DefaultConfig.additionalOutputDirectory.isEmpty()) {
             try {
                 File additionalDir = new File(DefaultConfig.additionalOutputDirectory);
+                if (File.separatorChar == '/' && (DefaultConfig.additionalOutputDirectory.matches("^[A-Za-z]:[\\\\/].*")
+                        || DefaultConfig.additionalOutputDirectory.startsWith("\\\\"))) {
+                    Daedalus.log("Skipping Windows resource pack export path on this server: " + additionalDir);
+                    return;
+                }
                 if (!additionalDir.exists()) {
                     additionalDir.mkdirs();
                 }

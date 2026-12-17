@@ -88,7 +88,7 @@ public class ZipFile {
          */
         public static void zip(File file, String destZipFile) throws FileNotFoundException, IOException {
             FileOutputStream fileOutputStream = new FileOutputStream(destZipFile);
-            ZipOutputStream zos = new ZipOutputStream(fileOutputStream);
+            ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(fileOutputStream));
             // This slight tweak avoids making the directory zipped be in the zipped file when what we are looking for is to
             // zip the contents of the directory, outside of the directory itself
             if (file.isDirectory()) {
