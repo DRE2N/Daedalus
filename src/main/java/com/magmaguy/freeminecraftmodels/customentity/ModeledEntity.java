@@ -13,6 +13,7 @@ import com.magmaguy.freeminecraftmodels.dataconverter.BoneBlueprint;
 import com.magmaguy.freeminecraftmodels.dataconverter.FileModelConverter;
 import com.magmaguy.freeminecraftmodels.dataconverter.SkeletonBlueprint;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.*;
@@ -43,6 +44,9 @@ public class ModeledEntity {
     private boolean markForRemoval = false;
     private boolean isRemoved = false;
     private double scaleModifier = 1.0;
+    private volatile boolean tickedByOwner = false;
+    private volatile boolean intangible = false;
+    private volatile boolean upsideDown = false;
     // Collision detection properties
 
     protected Entity underlyingEntity = null;
@@ -151,6 +155,46 @@ public class ModeledEntity {
         remove();
     }
 
+    /**
+     * The clock moves every model by itself. Whoever needs the animation to keep step with the game, such as a boss
+     * whose hits belong to a certain frame, takes over and calls {@link #tick()} once per server tick.
+     */
+    public void setTickedByOwner(boolean tickedByOwner) {
+        this.tickedByOwner = tickedByOwner;
+    }
+
+    public boolean isTickedByOwner() {
+        return tickedByOwner;
+    }
+
+    /** Nobody can click, hit or shoot it. For things that are only there to be seen. */
+    public void setIntangible(boolean intangible) {
+        this.intangible = intangible;
+    }
+
+    public boolean isIntangible() {
+        return intangible;
+    }
+
+    /** Its feet stay where they are and the rest of it hangs down from there, like a reflection in the ground. */
+    public void setUpsideDown(boolean upsideDown) {
+        this.upsideDown = upsideDown;
+    }
+
+    public boolean isUpsideDown() {
+        return upsideDown;
+    }
+
+    /** Removes the model and leaves the entity it belongs to alone. */
+    public void removeModel() {
+        underlyingEntity = null;
+        remove();
+    }
+
+    void clockTick() {
+        if (!tickedByOwner) tick();
+    }
+
     public void tick() {
         //cehck if the entity exists, basically
         if (markForRemoval) {
@@ -166,9 +210,8 @@ public class ModeledEntity {
 
     public void removeWithDeathAnimation() {
         isDying = true;
-        if (!animationComponent.playDeathAnimation()) {
-            remove();
-        } else remove();
+        // The death animation removes it when it is over
+        if (!animationComponent.playDeathAnimation()) remove();
     }
 
     public void removeWithMinimizedAnimation() {
@@ -189,8 +232,15 @@ public class ModeledEntity {
         if (underlyingEntity != null &&
                 (!(this instanceof PropEntity) ||
                         this instanceof PropEntity propEntity && !propEntity.isPersistent()))
-                underlyingEntity.remove();
+                removeUnderlyingEntity();
         isRemoved = true;
+    }
+
+    /** A model can end on a thread of the clock, but entities belong to the main one. */
+    private void removeUnderlyingEntity() {
+        if (!underlyingEntity.isValid()) return;
+        if (Bukkit.isPrimaryThread()) underlyingEntity.remove();
+        else Bukkit.getScheduler().runTask(MetadataHandler.PLUGIN, underlyingEntity::remove);
     }
 
     /**

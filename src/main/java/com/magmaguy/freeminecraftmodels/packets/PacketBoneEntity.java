@@ -24,8 +24,8 @@ public class PacketBoneEntity extends PacketEntity {
     }
 
     public void initializeModel(String modelID) {
-        synchedEntityData.set(DataAccessors.display_transformationInterpolationData, 0);
-        synchedEntityData.set(DataAccessors.display_interpolationDelta, 1);
+        synchedEntityData.set(DataAccessors.display_transformationInterpolationData, 1);
+        synchedEntityData.set(DataAccessors.display_interpolationDelta, 0);
         synchedEntityData.set(DataAccessors.display_posRotInterpolationData, 1);
         synchedEntityData.set(DataAccessors.display_viewRangeData, 32f); // TODO: Configurable view range
         synchedEntityData.set(DataAccessors.display_widthData, 1f); // TODO: Configurable width
@@ -40,9 +40,10 @@ public class PacketBoneEntity extends PacketEntity {
     }
 
     public void setHorseLeatherArmorColor(Color color) {
-        item.set(DataComponents.DYED_COLOR,new DyedItemColor(color.asRGB()));
+        item = item.copy();
+        item.set(DataComponents.DYED_COLOR, new DyedItemColor(color.asRGB()));
         synchedEntityData.set(DataAccessors.itemDisplay_itemStackData, item);
-        resendEntityDataForAll();
+        sendChangedData();
     }
 
     public void sendLocationAndRotationPacket(Location location, EulerAngle eulerAngle) {

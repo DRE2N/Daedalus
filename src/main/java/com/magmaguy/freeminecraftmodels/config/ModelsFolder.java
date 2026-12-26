@@ -111,6 +111,8 @@ public class ModelsFolder {
                     HashMap<String, Object> modelContentsJson = new HashMap<>();
                     modelContentsJson.put("type", "minecraft:model");
                     modelContentsJson.put("model", "erethon:" + boneBlueprint.getBoneName().split(":")[1]);
+                    // Without this the client ignores the colour of the item, and nothing turns red when it is hit.
+                    modelContentsJson.put("tints", List.of(Map.of("type", "minecraft:dye", "default", -1)));
 
                     modelJson.put("model", modelContentsJson);
 

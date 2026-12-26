@@ -1,6 +1,5 @@
 package com.magmaguy.freeminecraftmodels.animation;
 
-import com.magmaguy.freeminecraftmodels.Daedalus;
 import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
 import com.magmaguy.freeminecraftmodels.customentity.core.Bone;
 import com.magmaguy.freeminecraftmodels.dataconverter.AnimationBlueprint;
@@ -31,7 +30,6 @@ public class Animation {
                 animationFrames.put(bone, null);
             }
         });
-        Daedalus.log("Loaded animation: " + animationBlueprint.getAnimationName() + " with " + animationFrames.size() + " frames.");
     }
 
     public void resetCounter() {

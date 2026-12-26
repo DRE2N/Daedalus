@@ -81,6 +81,7 @@ public class Skeleton {
 
     private boolean tinting = false;
     private int tintCounter = 0;
+    private volatile float tintStrength = 1;
 
     /**
      * This updates animations. The plugin runs this automatically, don't use it unless you know what you're doing!
@@ -96,7 +97,7 @@ public class Skeleton {
                 // ramp from red (255,0,0) toward white (255,255,255)
                 // At tintCounter=1: gAndB=0 -> Color(255,0,0) = red
                 // At tintCounter=10: gAndB=255 -> Color(255,255,255) = white
-                int gAndB = (int) ((tintCounter - 1) * 255.0 / 9.0);
+                int gAndB = (int) (255 - tintStrength * (10 - tintCounter) * 255.0 / 9.0);
                 Color tint = Color.fromRGB(255, gAndB, gAndB);
                 boneMap.values().forEach(b -> b.setHorseLeatherArmorColor(tint));
             } else {
@@ -122,7 +123,15 @@ public class Skeleton {
         }
     }
 
+    /**
+     * @param strength how red it gets when it is hit, from 0 to 1. Something that is hit all the time should only blush.
+     */
+    public void setTintStrength(float strength) {
+        tintStrength = Math.clamp(strength, 0, 1);
+    }
+
     public void tint() {
+        if (tintStrength == 0) return;
         // start (or restart) the tint animation
         tinting = true;
         tintCounter = 0;

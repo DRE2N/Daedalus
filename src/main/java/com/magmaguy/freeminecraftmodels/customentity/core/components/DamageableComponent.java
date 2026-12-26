@@ -36,37 +36,43 @@ public class DamageableComponent {
 
     public void damage(double amount) {
         if (modeledEntity.getUnderlyingEntity() instanceof LivingEntity livingEntity) {
+            double before = livingEntity.getHealth();
             OBBHitDetection.applyDamage = true;
             livingEntity.damage(amount);
             OBBHitDetection.applyDamage = false;
+            // Whatever was blocked must not look like a hit.
+            if (livingEntity.getHealth() < before) modeledEntity.getSkeleton().tint();
         } else {
             handleNonLivingEntityDamage(amount);
         }
-        modeledEntity.getSkeleton().tint();
     }
 
     public void damage(Entity damager, double amount) {
         if (modeledEntity.getUnderlyingEntity() instanceof LivingEntity livingEntity) {
+            double before = livingEntity.getHealth();
             OBBHitDetection.applyDamage = true;
             livingEntity.damage(amount, damager);
             OBBHitDetection.applyDamage = false;
+            // Whatever was blocked must not look like a hit.
+            if (livingEntity.getHealth() < before) modeledEntity.getSkeleton().tint();
         } else {
             handleNonLivingEntityDamage(amount);
         }
-        modeledEntity.getSkeleton().tint();
     }
 
     public void damage(Entity damager) {
         if (modeledEntity.getUnderlyingEntity() instanceof LivingEntity livingEntity &&
                 !livingEntity.getType().equals(EntityType.ARMOR_STAND) &&
                 damager instanceof LivingEntity damagerLivingEntity) {
+            double before = livingEntity.getHealth();
             OBBHitDetection.applyDamage = true;
             damagerLivingEntity.attack(livingEntity);
             OBBHitDetection.applyDamage = false;
+            // Whatever was blocked must not look like a hit.
+            if (livingEntity.getHealth() < before) modeledEntity.getSkeleton().tint();
         } else {
             handleNonLivingEntityDamage(1);
         }
-        modeledEntity.getSkeleton().tint();
     }
 
     public boolean damage(Projectile projectile) {
@@ -94,7 +100,6 @@ public class DamageableComponent {
         } else {
             damage((Entity) projectile.getShooter(), damage);
         }
-        modeledEntity.getSkeleton().tint();
         return true;
     }
 

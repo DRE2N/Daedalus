@@ -44,6 +44,22 @@ public class AnimationComponent {
     }
 
     /**
+     * Plays an animation at once.
+     *
+     * @param fadeTicks how long it takes to pass from the pose the model has now into the animation
+     */
+    public boolean playAnimation(String animationName, boolean loop, int fadeTicks) {
+        return animationManager != null && animationManager.play(animationName, false, loop, fadeTicks);
+    }
+
+    /**
+     * Whether something plays that walking or standing must not interrupt.
+     */
+    public boolean isBusy() {
+        return animationManager != null && animationManager.isBusy();
+    }
+
+    /**
      * Checks if the animation with the specified name exists for the current animation manager.
      *
      * @param animationName The name of the animation to check for. Case-sensitive.

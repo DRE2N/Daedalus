@@ -2,10 +2,15 @@ package com.magmaguy.freeminecraftmodels.animation;
 
 import com.magmaguy.freeminecraftmodels.Daedalus;
 import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
+import com.magmaguy.freeminecraftmodels.customentity.core.Bone;
 import com.magmaguy.freeminecraftmodels.dataconverter.AnimationFrame;
 import com.magmaguy.freeminecraftmodels.dataconverter.AnimationsBlueprint;
 
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 
 public class AnimationManager {
@@ -15,6 +20,14 @@ public class AnimationManager {
     private IAnimState current;
     private IAnimState nextQueued;
     private AnimationStateType lastCommitted;
+    /** Ticks in which one animation passes into the next. */
+    private static final int FADE_TICKS = 4;
+    private final Map<Bone, Pose> fadeFrom = new HashMap<>();
+    private int fade;
+    private int fadeTicks;
+
+    private record Pose(Quaternionf rotation, Vector3f translation, float scale) {
+    }
 
     public AnimationManager(ModeledEntity modeledEntity, AnimationsBlueprint bp) {
         this.modeledEntity = modeledEntity;
@@ -41,7 +54,12 @@ public class AnimationManager {
     }
 
     private void transitionTo(IAnimState target) {
+        transitionTo(target, FADE_TICKS);
+    }
+
+    private void transitionTo(IAnimState target, int fadeTicks) {
         if (target == null || target == current) return;
+        beginFade(fadeTicks);
         if (current == null) {
             current = target;
             current.enter();
@@ -66,7 +84,14 @@ public class AnimationManager {
      * @param loop           only applies for custom animations
      * @return true if the animation exists and was scheduled
      */
-    public boolean play(String name, boolean blendAnimation, boolean loop) {
+    public synchronized boolean play(String name, boolean blendAnimation, boolean loop) {
+        return play(name, blendAnimation, loop, FADE_TICKS);
+    }
+
+    /**
+     * @param fadeTicks how long it takes to pass from the pose it has now into the animation
+     */
+    public synchronized boolean play(String name, boolean blendAnimation, boolean loop, int fadeTicks) {
         // 1) try built-in
         AnimationStateType st = null;
         try {
@@ -77,7 +102,7 @@ public class AnimationManager {
         if (st != null && states.containsKey(st)) {
             IAnimState builtIn = states.get(st);
             if (blendAnimation) nextQueued = builtIn;
-            else transitionTo(builtIn);
+            else transitionTo(builtIn, fadeTicks);
             return true;
         }
 
@@ -96,18 +121,55 @@ public class AnimationManager {
         );
 
         if (blendAnimation) nextQueued = custom;
-        else transitionTo(custom);
+        else transitionTo(custom, fadeTicks);
         //Daedalus.log("Playing animation: " + name);
         return true;
     }
 
 
-    public void stop() {
-        current.exit();
+    public synchronized void stop() {
         transitionTo(states.get(AnimationStateType.IDLE));
     }
 
-    public void tick() {
+    /**
+     * @return whether something plays that walking or standing must not interrupt
+     */
+    public synchronized boolean isBusy() {
+        if (current == null || current == states.get(AnimationStateType.IDLE) || current == states.get(AnimationStateType.WALK)) return false;
+        return current.isLoop() || current.getType() == AnimationStateType.DEATH || current.getAnimation().getCounter() < current.getAnimation().getAnimationBlueprint().getDuration();
+    }
+
+    public synchronized AnimationStateType getCurrentType() {
+        return current == null ? null : current.getType();
+    }
+
+    private void beginFade(int ticks) {
+        fadeFrom.clear();
+        fade = 0;
+        fadeTicks = current == null ? 0 : ticks;
+        if (fadeTicks <= 0) return;
+        for (Bone bone : modeledEntity.getSkeleton().getBones()) {
+            Vector3f rotation = bone.getAnimationRotation();
+            fadeFrom.put(bone, new Pose(new Quaternionf().rotationZYX(rotation.z, rotation.y, rotation.x), new Vector3f(bone.getAnimationTranslation()), Math.abs(bone.getAnimationScale())));
+        }
+    }
+
+    /** Mixes the new animation with the pose that the model had when it began. */
+    private void applyFade() {
+        if (fade >= fadeTicks) return;
+        float t = ++fade / (float) (fadeTicks + 1);
+        float share = t * t * (3 - 2 * t);
+        fadeFrom.forEach((bone, from) -> {
+            Vector3f rotation = bone.getAnimationRotation();
+            Vector3f mixed = new Quaternionf(from.rotation()).slerp(new Quaternionf().rotationZYX(rotation.z, rotation.y, rotation.x), share).getEulerAnglesZYX(new Vector3f());
+            bone.updateAnimationRotation(Math.toDegrees(mixed.x), Math.toDegrees(mixed.y), Math.toDegrees(mixed.z));
+            Vector3f moved = new Vector3f(from.translation()).lerp(bone.getAnimationTranslation(), share);
+            bone.updateAnimationTranslation(moved.x, moved.y, moved.z);
+            bone.updateAnimationScale(from.scale() + (Math.abs(bone.getAnimationScale()) - from.scale()) * share);
+        });
+    }
+
+    public synchronized void tick() {
         if (current == null) return; //todo: this is probably not the best solution as it would block playing animations if there's no idle probably
 
         // 1) let the state update its own “finished” logic
@@ -163,6 +225,8 @@ public class AnimationManager {
                 part.updateAnimationScale(f.scale != null ? f.scale : 1f);
             }
         });
+
+        applyFade();
 
         // advance the counter for next tick
         anim.incrementCounter();

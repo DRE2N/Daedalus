@@ -52,6 +52,12 @@ public class SkeletonWatchers implements Listener {
         //resync(false);
     }
 
+    /** Shows the model to everybody around at once instead of at the next check. */
+    public void refresh() {
+        updateWatcherList();
+        watcherUpdateCounter = 0;
+    }
+
     private volatile long lastResyncTime = 0L;
 
     // Clients gets a bit of drift due to some inaccuracies, this resyncs the skeleton

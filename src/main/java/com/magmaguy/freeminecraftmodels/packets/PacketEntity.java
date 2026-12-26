@@ -31,16 +31,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PacketEntity {
 
     protected EntityType entityType;
     protected int entityId;
     protected UUID uuid;
-    protected Set<ServerPlayer> viewers = new HashSet<>();
+    /** Players join on the main thread while the model moves on its own. */
+    protected Set<ServerPlayer> viewers = ConcurrentHashMap.newKeySet();
     protected SynchedEntityData synchedEntityData;
     protected boolean isRemoved = false;
     protected EntityDataAccessor<Byte> sharedFlags;
+
+    private static final double STILL = 1.0E-4;
+    private boolean sentPosition;
 
     double x;
     double y;
@@ -110,6 +115,12 @@ public class PacketEntity {
         }
     }
 
+    /** Tells the viewers only what has changed since the last time. */
+    protected void sendChangedData() {
+        List<SynchedEntityData.DataValue<?>> changes = synchedEntityData.packDirty();
+        if (changes != null) sendPacketToAllViewers(new ClientboundSetEntityDataPacket(entityId, changes));
+    }
+
     public boolean hasViewers() {
         return !viewers.isEmpty();
     }
@@ -130,6 +141,8 @@ public class PacketEntity {
     }
 
     public void teleport(double x, double y, double z) {
+        if (sentPosition && Math.abs(this.x - x) < STILL && Math.abs(this.y - y) < STILL && Math.abs(this.z - z) < STILL) return;
+        sentPosition = true;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -201,7 +214,10 @@ public class PacketEntity {
         synchedEntityData.set(DataAccessors.display_leftRotationData, transformation.leftRotation());
         synchedEntityData.set(DataAccessors.display_rightRotationData, transformation.rightRotation());
         synchedEntityData.set(DataAccessors.display_scaleData, transformation.scale());
-        resendEntityDataForAll();
+        if (!synchedEntityData.isDirty()) return;
+        // The client only glides to the new rotation if it is told each time when to begin.
+        synchedEntityData.set(DataAccessors.display_interpolationDelta, 0, true);
+        sendChangedData();
     }
 
     public void setScale(float scale) {

@@ -112,8 +112,7 @@ public class Bone {
     }
 
     public void setHorseLeatherArmorColor(Color color) {
-        if (boneTransforms.getPacketArmorStandEntity() != null)
-            //boneTransforms.getPacketArmorStandEntity().setHorseLeatherArmorColor(color); - Bedrock support
+        // Bedrock support would colour the armor stand here
         if (boneTransforms.getPacketDisplayEntity() != null)
             boneTransforms.getPacketDisplayEntity().setHorseLeatherArmorColor(color);
     }

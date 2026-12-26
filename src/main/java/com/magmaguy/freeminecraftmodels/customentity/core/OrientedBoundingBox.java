@@ -201,7 +201,7 @@ public class OrientedBoundingBox {
         HashSet<ModeledEntity> entities = ModeledEntityManager.getAllEntities();
 
         // Filter entities to only include those in the same world
-        entities.removeIf(entity -> entity.getWorld() == null ||
+        entities.removeIf(entity -> entity.isIntangible() || entity.getWorld() == null ||
                 !entity.getWorld().getName().equals(worldName));
 
         if (entities.isEmpty()) {

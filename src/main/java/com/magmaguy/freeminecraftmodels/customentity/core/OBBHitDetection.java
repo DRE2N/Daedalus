@@ -101,7 +101,7 @@ public class OBBHitDetection implements Listener {
 
                     // 2) scan against every modeled entity in the same world
                     for (ModeledEntity entity : ModeledEntityManager.getAllEntities()) {
-                        if (entity.getWorld() == null ||
+                        if (entity.isIntangible() || entity.getWorld() == null ||
                                 !entity.getWorld().equals(proj.getWorld())) {
                             continue;
                         }

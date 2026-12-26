@@ -67,7 +67,7 @@ public class ParallelModeledEntityTicker {
 
             for (final List<ModeledEntity> partition : partitions) {
                 if (!partition.isEmpty()) {
-                    workerPool.submit(() -> partition.forEach(ModeledEntity::tick));
+                    workerPool.submit(() -> partition.forEach(ModeledEntity::clockTick));
                 }
             }
         } finally {

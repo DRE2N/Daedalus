@@ -212,6 +212,7 @@ public class BoneTransforms {
         //rotate by yaw amount
         if (parent == null) {
             localMatrix.rotateLocal(0, (float) -Math.toRadians(bone.getSkeleton().getCurrentLocation().getYaw() + 180), 0);
+            if (bone.getSkeleton().getModeledEntity().isUpsideDown()) localMatrix.rotateLocal(0, 0, Math.PI);
         }
     }
 
