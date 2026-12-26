@@ -27,6 +27,9 @@ dependencies {
     compileOnly("org.geysermc.geyser:api:2.7.0-SNAPSHOT")
     compileOnly("org.geysermc.floodgate:api:2.2.0-SNAPSHOT")
     compileOnly("com.google.code.gson:gson:2.9.0")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.register<Copy>("deployToSharedServer") {
@@ -49,6 +52,11 @@ tasks {
         uri("https://github.com/DRE2N/Papyrus/releases/download/latest/papyrus-paperclip-26.4.1.jar").toURL().openStream().use { it.copyTo(f.outputStream()) }
         serverJar(f)
         runDirectory.set(file("C:\\Dev\\Erethon"))
+    }
+
+    test {
+        useJUnitPlatform()
+        workingDir = temporaryDir
     }
 
     compileJava {
