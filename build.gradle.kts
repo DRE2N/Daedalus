@@ -2,6 +2,7 @@ repositories {
     mavenLocal()
     maven("https://repo.erethon.de/snapshots/")
     maven("https://repo.magmaguy.com/snapshots/")
+    maven("https://repo.opencollab.dev/main/")
     maven("https://repo.magmaguy.com/releases/")
 }
 
