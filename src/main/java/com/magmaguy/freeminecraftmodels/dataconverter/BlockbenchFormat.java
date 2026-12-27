@@ -28,7 +28,12 @@ final class BlockbenchFormat {
         for (Object animation : animations) {
             if (!(animation instanceof Map<?, ?> data) || !(data.get("animators") instanceof Map<?, ?> animators)) continue;
             for (Object animator : animators.values()) {
-                if (!(animator instanceof Map<?, ?> bone) || !(bone.get("keyframes") instanceof List<?> keyframes)) continue;
+                if (!(animator instanceof Map<?, ?> bone)) continue;
+                // Bones without keyframes have no list at all.
+                if (!(bone.get("keyframes") instanceof List<?> keyframes)) {
+                    cast(bone).put("keyframes", List.of());
+                    continue;
+                }
                 for (Object keyframe : keyframes) turnAround(cast((Map<?, ?>) keyframe));
             }
         }
