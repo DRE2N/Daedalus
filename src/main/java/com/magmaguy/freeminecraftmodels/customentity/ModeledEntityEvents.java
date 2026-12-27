@@ -1,8 +1,22 @@
 package com.magmaguy.freeminecraftmodels.customentity;
 
+import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
+import com.magmaguy.freeminecraftmodels.customentity.core.SkeletonWatchers;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 
 public class ModeledEntityEvents implements Listener {
+    @EventHandler
+    public void onRespawn(PlayerPostRespawnEvent event) {
+        SkeletonWatchers.onClientReset(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        SkeletonWatchers.onClientReset(event.getPlayer().getUniqueId());
+    }
+
     //todo: this solution was actually just planned for static models, and isn't functional yet, dynamic models can wander
 //    private static final ArrayListMultimap<Integer, ModeledEntity> loadedModeledEntities = ArrayListMultimap.create();
 //    private static final ArrayListMultimap<Integer, ModeledEntity> unloadedModeledEntities = ArrayListMultimap.create();

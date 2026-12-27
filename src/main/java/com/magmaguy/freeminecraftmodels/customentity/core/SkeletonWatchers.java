@@ -13,10 +13,15 @@ import org.bukkit.util.Vector;
 import org.joml.Vector3d;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class SkeletonWatchers implements Listener {
+    /** Counts how often the client of a player has dropped all of its entities. Written on the main thread, read by the clock. */
+    private static final Map<UUID, Integer> clientResets = new ConcurrentHashMap<>();
+    /** The count at the time the model was shown to a viewer. */
+    private final Map<UUID, Integer> shownAt = new ConcurrentHashMap<>();
     private final Skeleton skeleton;
     private final Set<UUID> viewers = new CopyOnWriteArraySet<>();
 
@@ -90,6 +95,15 @@ public class SkeletonWatchers implements Listener {
 
     private static final int MIN_VIEW_DISTANCE = 10;
 
+    /** The client removes all entities when its player respawns, so every model has to be sent to it again. */
+    public static void onClientReset(UUID player) {
+        clientResets.merge(player, 1, Integer::sum);
+    }
+
+    private boolean hasForgotten(UUID viewer) {
+        return !clientResets.getOrDefault(viewer, 0).equals(shownAt.get(viewer));
+    }
+
     private void updateWatcherList() {
         if (skeleton.getCurrentLocation() == null) return;
 
@@ -106,7 +120,7 @@ public class SkeletonWatchers implements Listener {
             if (distance < sightCheckDistanceMin ||
                     distance < maxViewDistanceSquared && isModelInSight(player)) {
                 newPlayers.add(player.getUniqueId());
-                if (!viewers.contains(player.getUniqueId())) displayTo(player);
+                if (!viewers.contains(player.getUniqueId()) || hasForgotten(player.getUniqueId())) displayTo(player);
             }
         }
 
@@ -117,6 +131,7 @@ public class SkeletonWatchers implements Listener {
         }
 
         toRemove.forEach(viewers::remove);
+        toRemove.forEach(shownAt::remove);
         toRemove.forEach(this::hideFrom);
     }
 
@@ -136,8 +151,8 @@ public class SkeletonWatchers implements Listener {
         if (hitbox == null) return true;
 
         // First try the center point (most efficient check)
-        Vector centerPoint = skeleton.getCurrentLocation().toVector();
-        if (isPointVisible(player, centerPoint)) {
+        Vector3d center = hitbox.getCenter();
+        if (isPointVisible(player, new Vector(center.x, center.y, center.z))) {
             return true;
         }
 
@@ -168,68 +183,22 @@ public class SkeletonWatchers implements Listener {
         // No points were visible
     }
 
-    /**
-     * Helper method to check if a specific point is visible to the player,
-     * with recursive handling of non-occluding blocks
-     */
+    /** Only blocks that hide what is behind them count. Any number of leaves, plants or glass panes can be in between. */
     private boolean isPointVisible(Player player, Vector point) {
-        return isPointVisibleRecursive(player.getEyeLocation(), point, 5); // Max 5 passes through non-occluding blocks
-    }
-
-    private boolean isPointVisibleRecursive(Location eyeLocation, Vector targetPoint, int remainingPasses) {
-        if (remainingPasses <= 0) {
-            return false; // Prevent infinite recursion
-        }
-
-        Vector toPoint = targetPoint.clone().subtract(eyeLocation.toVector());
+        Location eye = player.getEyeLocation();
+        Vector toPoint = point.clone().subtract(eye.toVector());
         double distance = toPoint.length();
-        toPoint.normalize();
-
-        var result = eyeLocation.getWorld().rayTraceBlocks(
-                eyeLocation,
-                toPoint,
-                distance,
-                FluidCollisionMode.NEVER,
-                true
-        );
-
-        // No block was hit, clear line of sight
-        if (result == null) {
-            return true;
-        }
-
-        // A block was hit, check if it's occluding or non-occluding
-        if (result.getHitBlock() != null) {
-            if (result.getHitBlock().getType().isOccluding()) {
-                // Occluding block (like stone) blocks vision
-                return false;
-            } else {
-                // Non-occluding block (like glass), continue tracing through it
-                // Create a new starting point past this block
-
-                // Get hit position and normalize our direction vector
-                Location hitPos = result.getHitPosition().toLocation(eyeLocation.getWorld());
-                Vector normalizedDirection = toPoint.clone().normalize();
-
-                // Use a larger offset to ensure we move past the block
-                // 0.1 blocks (1/10th of a block) should be sufficient
-                Location nextLocation = hitPos.clone().add(
-                        normalizedDirection.clone().multiply(2)
-                );
-
-                // Continue the ray trace
-                return isPointVisibleRecursive(nextLocation, targetPoint, remainingPasses - 1);
-            }
-        }
-
-        // Something else was hit (should rarely happen)
-        return false;
+        if (distance < 1.0E-4) return true;
+        return eye.getWorld().rayTraceBlocks(eye, toPoint.normalize(), distance, FluidCollisionMode.NEVER, true,
+                block -> block.getType().isOccluding()) == null;
     }
 
     private void displayTo(Player player) {
         boolean isBedrock = BedrockChecker.isBedrock(player);
         if (isBedrock && !DefaultConfig.sendCustomModelsToBedrockClients && skeleton.getModeledEntity().getUnderlyingEntity() != null)
             player.showEntity(MetadataHandler.PLUGIN, skeleton.getModeledEntity().getUnderlyingEntity());
+        // Read before the packets are sent. A respawn in between shows the model once more.
+        shownAt.put(player.getUniqueId(), clientResets.getOrDefault(player.getUniqueId(), 0));
         viewers.add(player.getUniqueId());
         skeleton.getBones().forEach(bone -> bone.displayTo(player));
         if (skeleton.getModeledEntity() instanceof PropEntity propEntity)
