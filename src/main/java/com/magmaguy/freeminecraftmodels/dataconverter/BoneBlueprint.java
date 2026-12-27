@@ -12,6 +12,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -270,14 +271,11 @@ public class BoneBlueprint {
      * @param textureReferencesClone Map to modify
      */
     private void setDisplay(Map<String, Object> textureReferencesClone) {
-        textureReferencesClone.put("display", Map.of(
-                "head", Map.of(
-                        "translation", List.of(
-                                0,
-                                -6.4,
-                                0),
-                        "scale", List.of(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE))
-        ));
+        // Not Map.of: its order changes with every start, and players would download the pack again.
+        Map<String, Object> head = new LinkedHashMap<>();
+        head.put("translation", List.of(0, -6.4, 0));
+        head.put("scale", List.of(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE));
+        textureReferencesClone.put("display", Map.of("head", head));
     }
 
     private void writeFile(String modelName, String filename, Map<String, Object> boneJSON) {

@@ -112,7 +112,11 @@ public class ModelsFolder {
                     modelContentsJson.put("type", "minecraft:model");
                     modelContentsJson.put("model", "erethon:" + boneBlueprint.getBoneName().split(":")[1]);
                     // Without this the client ignores the colour of the item, and nothing turns red when it is hit.
-                    modelContentsJson.put("tints", List.of(Map.of("type", "minecraft:dye", "default", -1)));
+                    // Not Map.of: its order changes with every start, and players would download the pack again.
+                    Map<String, Object> tint = new LinkedHashMap<>();
+                    tint.put("type", "minecraft:dye");
+                    tint.put("default", -1);
+                    modelContentsJson.put("tints", List.of(tint));
 
                     modelJson.put("model", modelContentsJson);
 

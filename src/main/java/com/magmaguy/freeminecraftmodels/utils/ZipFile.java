@@ -3,6 +3,8 @@ package com.magmaguy.freeminecraftmodels.utils;
 import com.magmaguy.freeminecraftmodels.Daedalus;
 
 import java.io.*;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -92,7 +94,7 @@ public class ZipFile {
             // This slight tweak avoids making the directory zipped be in the zipped file when what we are looking for is to
             // zip the contents of the directory, outside of the directory itself
             if (file.isDirectory()) {
-                for (File file1 : file.listFiles()) {
+                for (File file1 : sortedFiles(file)) {
                     if (file1.isDirectory())
                         zipDirectory(file1, file1.getName(), zos);
                     else
@@ -106,6 +108,13 @@ public class ZipFile {
             fileOutputStream.close();
         }
 
+        /** The same content has to give the same zip, and the file system lists files in any order. */
+        private static File[] sortedFiles(File folder) {
+            File[] files = folder.listFiles();
+            Arrays.sort(files, Comparator.comparing(File::getName));
+            return files;
+        }
+
         /**
          * Adds a directory to the current zip output stream
          *
@@ -116,7 +125,7 @@ public class ZipFile {
          * @throws IOException
          */
         private static void zipDirectory(File folder, String parentFolder, ZipOutputStream zos) throws FileNotFoundException, IOException {
-            for (File file : folder.listFiles()) {
+            for (File file : sortedFiles(folder)) {
                 if (file.isDirectory()) {
                     zipDirectory(file, parentFolder + "/" + file.getName(), zos);
                     continue;
