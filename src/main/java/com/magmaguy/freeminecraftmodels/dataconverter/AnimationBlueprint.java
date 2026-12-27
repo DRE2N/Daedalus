@@ -43,7 +43,7 @@ public class AnimationBlueprint {
         //Parse global data for animation
         animationName = (String) animationData.get("name");
         loopType = LoopType.valueOf(((String) animationData.get("loop")).toUpperCase());
-        duration = (int) (20 * (Double) animationData.get("length"));
+        duration = (int) Math.round(20 * (Double) animationData.get("length"));
     }
 
     private void initializeBones(Map<String, Object> animationData, String modelName, String animationName) {

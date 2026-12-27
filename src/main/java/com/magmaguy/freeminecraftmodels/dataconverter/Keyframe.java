@@ -19,7 +19,7 @@ public class Keyframe {
         Map<String, Object> data = (Map<String, Object>) object;
         transformationType = TransformationType.valueOf(((String) data.get("channel")).toUpperCase());
         interpolationType = InterpolationType.valueOf(((String) data.get("interpolation")).toUpperCase());
-        timeInTicks = (int) (20 * (double) data.get("time"));
+        timeInTicks = (int) Math.round(20 * (double) data.get("time"));
         Map<String, Object> dataPoints = ((List<Map<String, Object>>) data.get("data_points")).get(0);
 
         dataX = tryParseFloat(dataPoints.get("x"), modelName, animationName);

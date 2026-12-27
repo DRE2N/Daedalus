@@ -60,6 +60,7 @@ public class FileModelConverter {
 
         // convert JSON file to map
         Map<?, ?> map = gson.fromJson(reader, Map.class);
+        BlockbenchFormat.normalize(map);
 
         /* Just for debugging, this is very spammy
         // print map entries
