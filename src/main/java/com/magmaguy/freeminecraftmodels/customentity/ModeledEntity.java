@@ -22,11 +22,14 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ModeledEntity {
 
-    private static final HashSet<ModeledEntity> loadedModeledEntities = new HashSet<>();
+    /** Models are added by the main thread and also removed by the threads of the clock. */
+    static final Set<ModeledEntity> loadedModeledEntities = ConcurrentHashMap.newKeySet();
     private final String entityID;
     private final String name = "default";
     private Location spawnLocation = null;
@@ -507,8 +510,11 @@ public class ModeledEntity {
         return damageableComponent;
     }
 
+    /**
+     * @return a copy that belongs to the caller. Changing it does not load or unload a model.
+     */
     public static HashSet<ModeledEntity> getLoadedModeledEntities() {
-        return loadedModeledEntities;
+        return new HashSet<>(loadedModeledEntities);
     }
 
     public Entity getUnderlyingEntity() {

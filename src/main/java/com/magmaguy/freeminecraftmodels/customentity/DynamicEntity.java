@@ -16,11 +16,14 @@ import org.bukkit.persistence.PersistentDataType;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DynamicEntity extends ModeledEntity implements ModeledEntityInterface {
+    /** Models are added by the main thread and removed by the threads of the clock. */
     //Note: currently only storing these when they spawn, can't think of a reason why that might be bad for now
-    private static final HashMap<UUID, DynamicEntity> dynamicEntities = new HashMap<>();
+    private static final Map<UUID, DynamicEntity> dynamicEntities = new ConcurrentHashMap<>();
     private static final NamespacedKey namespacedKey = new NamespacedKey(MetadataHandler.PLUGIN, "DynamicEntity");
     private final String name = "default";
     private boolean damagesOnContact = true;
@@ -167,7 +170,10 @@ public class DynamicEntity extends ModeledEntity implements ModeledEntityInterfa
         return name;
     }
 
+    /**
+     * @return a copy that belongs to the caller
+     */
     public static HashMap<UUID, DynamicEntity> getDynamicEntities() {
-        return dynamicEntities;
+        return new HashMap<>(dynamicEntities);
     }
 }

@@ -35,7 +35,7 @@ public class PlayerDisguiseEntity extends DynamicEntity {
     public void remove() {
         getInteractionComponent().clearCallbacks();
         getSkeleton().remove();
-        getLoadedModeledEntities().remove(this);
+        loadedModeledEntities.remove(this);
         underlyingEntity.getPersistentDataContainer().remove(RegisterModelEntity.ENTITY_KEY);
     }
 }

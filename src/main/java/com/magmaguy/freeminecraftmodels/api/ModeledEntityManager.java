@@ -18,7 +18,7 @@ public class ModeledEntityManager {
      * @return Returns all ModeledEntities currently instanced by the plugin
      */
     public static HashSet<ModeledEntity> getAllEntities() {
-        return (HashSet<ModeledEntity>) ModeledEntity.getLoadedModeledEntities().clone();
+        return ModeledEntity.getLoadedModeledEntities();
     }
 
     /**

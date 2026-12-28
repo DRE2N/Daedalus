@@ -18,13 +18,15 @@ import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PropEntity extends StaticEntity {
     public static final NamespacedKey propNamespacedKey = new NamespacedKey(MetadataHandler.PLUGIN, "prop");
-    public static HashMap<UUID, PropEntity> propEntities = new HashMap<>();
+    /** Models are added by the main thread and removed by the threads of the clock. */
+    public static final Map<UUID, PropEntity> propEntities = new ConcurrentHashMap<>();
     private final String entityID;
     private final PropBlockComponent propBlockComponent = new PropBlockComponent(this);
     //private PropsConfigFields propsConfigFields;
