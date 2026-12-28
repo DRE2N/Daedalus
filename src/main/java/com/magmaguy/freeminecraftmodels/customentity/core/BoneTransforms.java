@@ -15,6 +15,8 @@ import org.joml.Vector3f;
 
 public class BoneTransforms {
 
+    private static final double ABOVE_GROUND = 0.1;
+
     private final Bone parent;
     private final Bone bone;
     private final TransformationMatrix localMatrix = new TransformationMatrix();
@@ -205,7 +207,7 @@ public class BoneTransforms {
         packetDisplayEntity = new PacketBoneEntity(displayEntityLocation);
         packetDisplayEntity.initializeModel(bone.getBoneBlueprint().getModelID());
         //packetDisplayEntity.sendLocationAndRotationPacket(displayEntityLocation, getDisplayEntityRotation());
-        packetDisplayEntity.sendLocationAndRotationAndScalePacket(getDisplayEntityTargetLocation(), getDisplayEntityRotation(), (float) globalMatrix.getScale()[0] * 2.5f);
+        placeDisplay();
     }
 
     private void rotateByEntityYaw() {
@@ -283,6 +285,18 @@ public class BoneTransforms {
     }
 
 
+    /**
+     * The client takes the light from the block a display is in. A bone that turns around a point in the ground, for example
+     * of someone who kneels, would be black, so its display stays above the ground and is drawn further down.
+     */
+    private void placeDisplay() {
+        Location place = getDisplayEntityTargetLocation();
+        double lowest = bone.getSkeleton().getCurrentLocation().getY() + ABOVE_GROUND;
+        float sunk = (float) Math.min(0, place.getY() - lowest);
+        if (sunk < 0) place.setY(lowest);
+        packetDisplayEntity.sendLocationAndRotationAndScalePacket(place, new Vector3f(0, sunk, 0), getDisplayEntityRotation(), (float) globalMatrix.getScale()[0] * 2.5f);
+    }
+
     private void sendDisplayEntityUpdatePacket() {
         if (packetDisplayEntity != null) {
             if (bone.getSkeleton().isMounted()) {
@@ -301,7 +315,7 @@ public class BoneTransforms {
                         (float) globalMatrixNoYaw.getScale()[0] * 2.5f);
                 return;
             }
-            packetDisplayEntity.sendLocationAndRotationAndScalePacket(getDisplayEntityTargetLocation(), getDisplayEntityRotation(), (float) globalMatrix.getScale()[0] * 2.5f);
+            placeDisplay();
         }
     }
 

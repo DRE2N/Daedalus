@@ -63,7 +63,8 @@ public class PacketBoneEntity extends PacketEntity {
         setTransformation(newTransformation);
     }
 
-    public void sendLocationAndRotationAndScalePacket(Location location, EulerAngle eulerAngle, float scale) {
+    /** @param translation how far from the location the bone is drawn */
+    public void sendLocationAndRotationAndScalePacket(Location location, Vector3f translation, EulerAngle eulerAngle, float scale) {
         teleport(location);
         Quaternionf quaternionf = eulerToQuaternion(
                 Math.toDegrees(eulerAngle.getX()),
@@ -71,7 +72,7 @@ public class PacketBoneEntity extends PacketEntity {
                 Math.toDegrees(eulerAngle.getZ()));
         Transformation currentTrans = getTransformation();
         Transformation transformation = new Transformation(
-                currentTrans.translation(),
+                translation,
                 quaternionf,
                 new Vector3f(scale, scale, scale),
                 currentTrans.rightRotation()
