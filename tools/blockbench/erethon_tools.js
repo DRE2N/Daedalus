@@ -36,6 +36,29 @@ const MATERIALS = {
     void: {"label": "Void", "group": "Nature", "colours": ["#030204", "#08060a"], "base": 0.3},
     flame: {"label": "Flame", "group": "Light", "colours": ["#d8560f", "#ff8a1e", "#ffc04a", "#fff0b4"], "base": 0.75, "ao": 0, "edge": 0, "glow": 15},
     ember: {"label": "Embers", "group": "Light", "colours": ["#b8380c", "#f0701a", "#ffb347", "#ffe9a8"], "base": 0.7, "ao": 0, "edge": 0, "blotch": 0.3, "glow": 15},
+    bronze: {"label": "Bronze", "group": "Metal", "colours": ["#1a0e08", "#38200f", "#5e3819", "#875426", "#ad7638", "#d3a05a", "#f3d49a"], "base": 0.54, "scratch": 0.14, "grain": 0.06, "blotch": 0.12},
+    copper: {"label": "Copper", "group": "Metal", "colours": ["#220d08", "#4a1d10", "#7a3319", "#a94e28", "#d1723f", "#f0a06c", "#ffd9b4"], "base": 0.55, "scratch": 0.12, "grain": 0.06, "blotch": 0.1},
+    verdigris: {"label": "Aged copper", "group": "Metal", "colours": ["#12231f", "#1f3f38", "#2f6156", "#458575", "#63a893", "#93cbb4", "#cdeedd"], "base": 0.5, "scratch": 0.1, "grain": 0.1, "blotch": 0.2},
+    rust: {"label": "Rusty iron", "group": "Metal", "colours": ["#150d0a", "#2c1912", "#4a2918", "#6e3d1f", "#8f562c", "#a8764a", "#a09a94"], "base": 0.46, "scratch": 0.18, "grain": 0.16, "blotch": 0.24},
+    linen: {"label": "Linen", "group": "Fabric", "colours": ["#4a4032", "#74674f", "#a09070", "#c4b692", "#ddd2b4", "#f1ead4"], "base": 0.6, "fold": 0.1, "grain": 0.1},
+    wool: {"label": "Wool", "group": "Fabric", "colours": ["#2a2420", "#4a4038", "#6e6052", "#93836f", "#b5a68e", "#d3c8b2"], "base": 0.5, "fold": 0.06, "grain": 0.22, "blotch": 0.1},
+    velvet: {"label": "Velvet", "group": "Fabric", "colours": ["#0c0716", "#190e2c", "#2a1748", "#3f2468", "#583690", "#7a55b8"], "base": 0.42, "fold": 0.2, "grain": 0.04, "sheen": 0.16},
+    rope: {"label": "Rope", "group": "Fabric", "colours": ["#2e2114", "#4f3b23", "#775b38", "#9c7d51", "#bfa273"], "base": 0.55, "pattern": "wrap", "grain": 0.12},
+    straw: {"label": "Straw", "group": "Fabric", "colours": ["#4a3612", "#7a5c20", "#ab8634", "#d0ad52", "#ecd382"], "base": 0.55, "grain": 0.12, "streak": 0.24},
+    green_skin: {"label": "Green skin", "group": "Body", "colours": ["#18240f", "#2c421a", "#476528", "#668a3a", "#8bae55", "#b5d07e"], "base": 0.52, "grain": 0.07, "blotch": 0.1, "ao": 0.5},
+    dead_skin: {"label": "Dead skin", "group": "Body", "colours": ["#23261f", "#3c4236", "#5a6350", "#7c876e", "#9faa8e", "#c2cab0"], "base": 0.5, "grain": 0.08, "blotch": 0.2, "ao": 0.6},
+    demon_skin: {"label": "Demon skin", "group": "Body", "colours": ["#160507", "#330a0d", "#571214", "#80201c", "#a93a2a", "#d0644a"], "base": 0.48, "grain": 0.08, "blotch": 0.14, "ao": 0.55},
+    feathers: {"label": "Feathers", "group": "Body", "colours": ["#5b5d6c", "#8a8d9c", "#b6b9c4", "#d9dbe0", "#eff0f0", "#ffffff"], "base": 0.66, "grain": 0.06, "streak": 0.22, "ao": 0.45},
+    horn: {"label": "Horn", "group": "Body", "colours": ["#17110c", "#2e231a", "#4b3b2b", "#6d583f", "#937a58", "#bba37b"], "base": 0.48, "grain": 0.08, "streak": 0.16, "sheen": 0.12},
+    dark_wood: {"label": "Dark wood", "group": "Nature", "colours": ["#100a07", "#1f140d", "#332216", "#4a3322", "#634833", "#7e6148"], "base": 0.48, "grain": 0.1, "blotch": 0.12, "streak": 0.2},
+    leaves: {"label": "Leaves", "group": "Nature", "colours": ["#0f1d0c", "#1c3516", "#2f5321", "#46752e", "#649a40", "#8fbf5e"], "base": 0.52, "grain": 0.26, "blotch": 0.24},
+    moss: {"label": "Moss", "group": "Nature", "colours": ["#161b0c", "#283214", "#3f4e1e", "#5a6d2b", "#7a8d3e"], "base": 0.5, "grain": 0.26, "blotch": 0.2},
+    ice: {"label": "Ice", "group": "Nature", "colours": ["#1d4668", "#2f6e9a", "#55a0c8", "#8ccbe4", "#c2e8f4", "#f4fdff"], "base": 0.6, "grain": 0.04, "blotch": 0.16, "scratch": 0.18, "ao": 0.25},
+    obsidian: {"label": "Obsidian", "group": "Nature", "colours": ["#060509", "#0f0c17", "#1c1629", "#2f2542", "#4b3b66", "#8671a8"], "base": 0.4, "grain": 0.06, "blotch": 0.16, "scratch": 0.2},
+    crystal: {"label": "Crystal", "group": "Light", "colours": ["#3a1f8c", "#6238c8", "#9465f0", "#c8a4ff", "#f3e6ff"], "base": 0.62, "ao": 0.1, "edge": 0.24, "blotch": 0.26, "glow": 15},
+    spirit: {"label": "Spirit flame", "group": "Light", "colours": ["#0f6f7a", "#1fb0b0", "#62e6d2", "#d2fff2"], "base": 0.68, "ao": 0, "edge": 0, "blotch": 0.24, "glow": 15},
+    poison: {"label": "Poison", "group": "Light", "colours": ["#2f6a0c", "#5fae14", "#9be62e", "#e4ff9a"], "base": 0.62, "ao": 0, "edge": 0, "blotch": 0.3, "glow": 15},
+    holy: {"label": "Holy light", "group": "Light", "colours": ["#e0a83a", "#f8d468", "#fff0ae", "#fffdf0"], "base": 0.72, "ao": 0, "edge": 0.1, "blotch": 0.1, "glow": 15},
     oren_dark: {"label": "", "group": "", "colours": ["#08080b", "#0f1014", "#181a20", "#23262e", "#30343e"], "base": 0.42},
     oren_void: {"label": "", "group": "", "colours": ["#020203", "#060608"], "base": 0.3}
 };
@@ -62,6 +85,9 @@ const RAYS = (() => {
 })();
 
 const settingsOf = cube => { try { return cube.erethon_paint ? JSON.parse(cube.erethon_paint) : null; } catch (e) { return null; } };
+const glowOf = cube => { const s = settingsOf(cube); return s ? lookup(s.material).glow || 0 : cube.light_emission || 0; };
+/** Generic models have no place for the glow, but Daedalus needs it in the file. */
+function writeGlow({model}) { for (const e of model.elements || []) { const cube = Cube.all.find(c => c.uuid === e.uuid), glow = cube && glowOf(cube); if (glow) e.light_emission = glow; else if (cube) delete e.light_emission; } }
 const paintTexture = () => Texture.all.find(t => t.erethon_painted);
 const detail = () => Number(Project.erethon_detail) || 2;
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -86,8 +112,13 @@ function rampOf(colour, steps) {
     });
 }
 
+const PLAIN = {grain: .16, blotch: .14, edge: .16, fold: 0, scratch: 0, ao: .5, sheen: 0, streak: 0};
+/** The own materials that a model carries with it. */
+const copies = (project = Project) => { try { return JSON.parse(project && project.erethon_materials || '{}'); } catch (e) { return {}; } };
+const lookup = id => MATERIALS[id] || copies()[id] || fromLibrary(id) || MATERIALS.stone;
+
 function materialOf(settings) {
-    const m = {grain: .16, blotch: .14, edge: .16, fold: 0, scratch: 0, ao: .5, sheen: 0, streak: 0, ...MATERIALS[settings.material] || MATERIALS.stone};
+    const m = {...PLAIN, ...settings.look || lookup(settings.material)};
     m.ramp = settings.color ? rampOf(settings.color, m.colours.length) : m.colours.map(rgb);
     return m;
 }
@@ -128,6 +159,101 @@ function lightAt(point, normal, near) {
     return 1 - lost / RAYS.length;
 }
 
+// Light that is painted into the materials, the same for the whole model.
+const LIGHTS = {above: ['Above', [0, 1, -.25]], front: ['Front', [0, .75, -1]], left: ['Front left', [.8, 1, -.6]], right: ['Front right', [-.8, 1, -.6]]};
+const NO_LIGHT = {corners: 100, light: 0, from: 'left', ground: 0};
+const lightOf = () => { try { return {...NO_LIGHT, ...JSON.parse(Project && Project.erethon_light || '{}')}; } catch (e) { return NO_LIGHT; } };
+const SOFT = [[0, 0], [.09, .04], [-.05, .09], [-.08, -.05], [.05, -.08]];
+
+/** How much of the light from one side reaches a point. Its edge is soft. */
+function sunAt(point, sun, side, up, casters) {
+    if (!casters.length) return 1;
+    let free = 0; const s = V(), d = V(), way = V();
+    for (const [a, b] of SOFT) {
+        way.copy(sun).addScaledVector(side, a).addScaledVector(up, b).normalize();
+        if (!casters.some(box => {
+            s.copy(point).applyMatrix4(box.back); d.copy(way).transformDirection(box.back); let near = .05, far = Infinity;
+            for (const [i, axis] of [[0, 'x'], [1, 'y'], [2, 'z']]) { const q = Math.abs(d[axis]) < 1e-6 ? 1e-6 : d[axis], t1 = (box.from[i] - s[axis]) / q, t2 = (box.to[i] - s[axis]) / q; near = Math.max(near, Math.min(t1, t2)); far = Math.min(far, Math.max(t1, t2)); }
+            return near < far;
+        })) free++;
+    }
+    return free / SOFT.length;
+}
+
+// Generated textures. They lie over a material and take its colours. Every one gives how bright a pixel is, from -1 to 1,
+// and whether it belongs to the second material, such as the joints between bricks.
+
+const mod = (a, n) => (a % n + n) % n;
+const dice = (a, b, seed) => noise(a, b, 0, 1, seed);
+const eased = x => x * x * (3 - 2 * x);
+function clouds(x, y, seed) {
+    const a = Math.floor(x), b = Math.floor(y), s = eased(x - a), t = eased(y - b), at = (i, j) => dice(a + i, b + j, seed);
+    return (at(0, 0) * (1 - s) + at(1, 0) * s) * (1 - t) + (at(0, 1) * (1 - s) + at(1, 1) * s) * t;
+}
+/** The two closest of the scattered points. */
+function cells(U, V, S, seed) {
+    const a = Math.floor(U / S), b = Math.floor(V / S); let best = null, next = Infinity;
+    for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) {
+        const x = U + .5 - (i + .15 + .7 * dice(i, j, seed)) * S, y = V + .5 - (j + .15 + .7 * dice(i, j, seed + 1)) * S, far = Math.hypot(x, y);
+        if (!best || far < best.far) { next = best ? best.far : Infinity; best = {far, x, y, tone: dice(i, j, seed + 2)}; } else next = Math.min(next, far);
+    }
+    return {...best, gap: next - best.far};
+}
+/** Rows that lie over each other from top to bottom. round is how round their lower ends are. */
+function rows(U, V, S, H, round, seed) {
+    const first = Math.floor(V / H);
+    for (const r of [first - 1, first]) {
+        const x = mod(U + mod(r, 2) * Math.floor(S / 2), S), y = V - r * H, dx = Math.abs(x - (S - 1) / 2) / (S / 2), long = 2 * H - dx * dx * H * round, c = Math.floor((U + mod(r, 2) * Math.floor(S / 2)) / S);
+        if (y < long || r === first) return {x, y, low: y + 1 >= long, way: y / (2 * H), middle: Math.abs(x - (S - 1) / 2) < .8, tone: dice(c, r, seed) - .5};
+    }
+}
+const RUNES = ['110101110100100', '101101010101101', '111100110100100', '010111010010010', '100110101110100', '111001010100111', '101111101101101', '010101101010010'];
+
+const GENERATORS = {
+    planks: ['Planks', (U, V, S, n) => { const r = Math.floor(V / S), y = mod(V, S), L = S * 5, at = U + Math.floor(dice(r, 0, n) * L), x = mod(at, L); if (y === S - 1 || x === 0) return [-1, 1]; return [(dice(r, Math.floor(at / L), n + 1) - .5) * .9 + (y === 0 ? .35 : 0) - (S > 4 && (x === 2 || x === L - 2) && y === S >> 1 ? 1 : 0), 0]; }],
+    bricks: ['Bricks', (U, V, S, n) => { const r = Math.floor(V / S), y = mod(V, S), at = U + mod(r, 2) * S, x = mod(at, 2 * S); if (y === S - 1 || x === 2 * S - 1) return [-.9, 1]; return [(dice(r, Math.floor(at / S / 2), n) - .5) * .9 + (y === 0 ? .35 : 0) + (x === 0 ? .2 : 0), 0]; }],
+    tiles: ['Tiles', (U, V, S, n) => { const x = mod(U, S), y = mod(V, S); if (x === S - 1 || y === S - 1) return [-.9, 1]; return [(dice(Math.floor(U / S), Math.floor(V / S), n) - .5) * .6 + (x === 0 || y === 0 ? .4 : 0) - (x === S - 2 || y === S - 2 ? .25 : 0), 0]; }],
+    stones: ['Loose stones', (U, V, S, n) => { const c = cells(U, V, S, n); return c.gap < 1.2 ? [-1, 1] : [(c.tone - .5) * .7 - (c.x * .3 + c.y) / S * .9, 0]; }],
+    cracks: ['Cracks', (U, V, S, n) => { const c = cells(U + Math.round(clouds(U / 3, V / 3, n + 5) * 3), V + Math.round(clouds(U / 3, V / 3, n + 6) * 3), S, n); return c.gap < 1 ? [-1, 1] : c.gap < 2 ? [.25, 0] : [0, 0]; }],
+    facets: ['Facets', (U, V, S, n) => { const c = cells(U, V, S, n); return c.gap < 1 ? [.9, 0] : [(c.tone - .5) * 1.8, 0]; }],
+    shingles: ['Shingles', (U, V, S, n) => { const c = rows(U, V, S, Math.max(2, Math.round(S * .8)), 0, n); return c.x === 0 || c.low ? [-.9, 0] : [c.way - .5 + c.tone * .8, 0]; }],
+    scales: ['Scales', (U, V, S, n) => { const c = rows(U, V, S, Math.max(2, Math.round(S * .55)), 1, n); return [c.low ? -.8 : c.way * 1.5 - .7 + c.tone * .3, 0]; }],
+    feathers: ['Feathers', (U, V, S, n) => { const c = rows(U, V, S, Math.max(3, Math.round(S * 1.1)), .8, n); return [c.low ? -.8 : c.middle ? .6 : c.way * 1.1 - .5 + c.tone * .4 + (mod(c.y + Math.abs(c.x - (S >> 1)), 3) ? 0 : -.3), 0]; }],
+    plates: ['Small plates', (U, V, S, n) => { const H = Math.max(3, Math.round(S * 1.6)), r = Math.floor(V / H), y = mod(V, H), at = U + mod(r, 2) * (S >> 1), x = mod(at, S); if (x === 0 || y === H - 1) return [-1, 0]; if (S > 3 && x === S >> 1 && (y === 1 || y === H - 3)) return [1, 1]; return [.45 - .8 * y / H + (dice(Math.floor(at / S), r, n) - .5) * .5, 0]; }],
+    rings: ['Rings', (U, V, S) => { const H = Math.max(2, Math.round(S * .75)), r = Math.floor(V / H), x = mod(U + mod(r, 2) * (S >> 1), S) - (S - 1) / 2, y = mod(V, H) - (H - 1) / 2, far = Math.hypot(x / S, y / H); return [far > .28 && far < .62 ? .55 - y / H * .7 : -.9, 0]; }],
+    studs: ['Studs', (U, V, S) => { const r = Math.floor(V / S), x = mod(U + mod(r, 2) * (S >> 1), S), y = mod(V, S), q = Math.max(1, Math.round(S * .28)); return x < q && y < q ? [.8 - (x + y) / q * .5, 1] : x < q && y === q ? [-.9, 0] : [0, 0]; }],
+    quilt: ['Quilted', (U, V, S) => { const a = mod(U + V, S), b = mod(U - V, S); return a === 0 || b === 0 ? [-.9, 1] : [Math.sin(Math.PI * a / S) * Math.sin(Math.PI * b / S) * 1.1 - .45, 0]; }],
+    weave: ['Woven', (U, V, S, n) => { const a = Math.floor(U / S), b = Math.floor(V / S), over = mod(a + b, 2), across = over ? mod(V, S) : mod(U, S), along = over ? mod(U, S) : mod(V, S), half = (S - 1) / 2 || 1; return [(S > 2 && (along === 0 || along === S - 1) ? -.6 : 0) + .5 - Math.abs(across - half) / half * .7 + (dice(a, b, n) - .5) * .3, 0]; }],
+    knit: ['Knitted', (U, V, S) => { const x = mod(U, S), H = Math.max(2, Math.round(S * .6)), y = mod(V - Math.round(Math.abs(x - (S - 1) / 2)), H); return [x === 0 ? -.6 : y === 0 ? -.8 : .35, 0]; }],
+    fur: ['Tufts', (U, V, S, n) => { const c = Math.floor(U / 2), L = Math.max(3, Math.round(S * 1.4)), at = V + Math.floor(dice(c, 0, n) * L) - mod(U, 2), y = mod(at, L); return [.65 - 1.5 * y / L + (dice(c, Math.floor(at / L), n + 1) - .5) * .5, 0]; }],
+    bark: ['Bark', (U, V, S, n) => { const X = U + Math.round(Math.sin(V * .9 / S + n) * S * .4 + (clouds(U / S, V / S, n) - .5) * S * .8), a = mod(X, S), c = Math.floor(X / S); if (a === 0 || mod(V + Math.floor(dice(c, 1, n) * S * 3), S * 3) === 0) return [-1, 1]; return [(a === 1 ? .5 : 0) + (dice(X, Math.floor(V / 4), n + 2) - .5) * .7, 0]; }],
+    veins: ['Veins', (U, V, S, n) => { const x = clouds(U / S, V / S, n), y = clouds(U / S * 1.7 + 9, V / S * 1.7, n + 1), z = Math.abs(x - y); return z < .045 ? [-.8, 1] : Math.abs(clouds(U / S * 1.3, V / S * 1.3 + 5, n + 2) - .5) < .025 ? [-.6, 0] : [z * .5, 0]; }],
+    patches: ['Patches', (U, V, S, n) => { const x = clouds(U / S, V / S, n) * .65 + clouds(U / S * 2.7, V / S * 2.7, n + 1) * .35; return x > .54 ? [.1, 1] : x > .49 ? [-.4, 0] : [0, 0]; }],
+    spots: ['Spots', (U, V, S, n) => { const c = cells(U, V, S, n), r = S * (.2 + .22 * c.tone); return c.far < r ? [c.far > r - 1.1 ? -.2 : .2, 1] : [0, 0]; }],
+    stripes: ['Stripes', (U, V, S) => [0, mod(Math.floor(U / S), 2)]],
+    checks: ['Checks', (U, V, S) => [0, mod(Math.floor(U / S) + Math.floor(V / S), 2)]],
+    diamonds: ['Diamonds', (U, V, S) => { const x = Math.abs(mod(U, 2 * S) - S + .5), y = Math.abs(mod(V, 3 * S) - 1.5 * S + .5) / 1.5; return [0, x + y < S ? 1 : 0]; }],
+    tiger: ['Tiger stripes', (U, V, S, n) => { const bend = Math.round((clouds(U / S / 1.5, V / S / 3, n) - .5) * S * 2), y = mod(V + bend, Math.round(S * 1.5)), r = Math.floor((V + bend) / Math.round(S * 1.5)), wide = (clouds(U / S / 1.4, r * 3.7, n + 1) - .3) * S * 1.3; return y < wide ? [0, 1] : y < wide + 1 ? [-.3, 0] : [0, 0]; }],
+    runes: ['Runes', (U, V, S, n) => { const s = Math.max(1, Math.round(S / 5)), w = 5 * s, h = 7 * s, x = Math.floor(mod(U, w) / s) - 1, y = Math.floor(mod(V, h) / s) - 1; return x >= 0 && x < 3 && y >= 0 && y < 5 && RUNES[Math.floor(dice(Math.floor(U / w), Math.floor(V / h), n) * 7.99)][y * 3 + x] === '1' ? [.7, 1] : [0, 0]; }]
+};
+
+// What comes with the plugin: name, tag, generator, size, depth, material it was made for, second material, turned
+const TEXTURES = [
+    ['Planks', 'building wood', 'planks', 4, 80, 'wood', ''], ['Dark planks, upright', 'building wood', 'planks', 4, 80, 'dark_wood', '', 1], ['Bark', 'nature wood', 'bark', 3, 90, 'dark_wood', ''], ['Shingles', 'building roof', 'shingles', 4, 90, 'wood', ''],
+    ['Bricks', 'building stone', 'bricks', 3, 80, 'copper', 'stone'], ['Stone blocks', 'building stone', 'bricks', 5, 80, 'stone', ''], ['Loose stones', 'building stone nature', 'stones', 4.5, 90, 'stone', ''], ['Floor tiles', 'building stone', 'tiles', 5, 80, 'porcelain', ''],
+    ['Cracked stone', 'stone old', 'cracks', 8, 90, 'stone', ''], ['Glowing cracks', 'stone magic golem', 'cracks', 7, 60, 'obsidian', 'ember'], ['Mossy', 'stone nature old', 'patches', 6, 60, 'stone', 'moss'], ['Marble', 'stone', 'veins', 9, 60, 'porcelain', 'silver'], ['Facets', 'crystal ice', 'facets', 4, 90, 'ice', ''],
+    ['Rings', 'armour metal', 'rings', 2, 90, 'mail', ''], ['Lamellar', 'armour metal', 'plates', 3, 90, 'steel', 'gold'], ['Scale armour', 'armour metal', 'scales', 4, 130, 'bronze', ''], ['Studded', 'armour leather', 'studs', 4, 90, 'leather', 'steel'], ['Quilted', 'armour fabric', 'quilt', 4, 80, 'linen', ''], ['Rusty', 'metal old', 'patches', 4.5, 60, 'worn_steel', 'rust'],
+    ['Dragon scales', 'skin beast', 'scales', 6, 130, 'scales', ''], ['Feathers', 'skin beast wing', 'feathers', 4.5, 120, 'feathers', ''], ['Thick fur', 'skin beast', 'fur', 4, 90, 'fur', ''], ['Spotted', 'skin beast', 'spots', 4, 60, 'green_skin', 'demon_skin'], ['Tiger stripes', 'skin beast', 'tiger', 4, 80, 'belly', 'ink'],
+    ['Basket', 'fabric straw', 'weave', 2, 90, 'straw', ''], ['Knitted', 'fabric wool', 'knit', 3, 110, 'wool', ''], ['Stripes', 'fabric banner', 'stripes', 3, 60, 'shroud', 'red'], ['Checks', 'fabric banner', 'checks', 3, 60, 'linen', 'ink'], ['Diamonds', 'fabric banner', 'diamonds', 2.5, 60, 'velvet', 'gold'], ['Runes', 'magic', 'runes', 2.5, 60, 'stone', 'crystal']
+];
+const TEXTURE_SIZE = [1, 24];
+const drawTexture = (canvas, data) => { const image = paintFace(sampleCube(), {material: data.on || 'stone', texture: data, plain: true}, 'north', 2, []); canvas.width = image.width; canvas.height = image.height; canvas.getContext('2d').putImageData(image, 0, 0); return canvas; };
+/** Only what a texture can have, for those that come from a file. */
+function cleanTexture(d) {
+    if (!d || !Object.hasOwn(GENERATORS, d.type)) return null; const id = x => typeof x === 'string' ? x.slice(0, 80) : '', number = (x, or) => Number.isFinite(x) ? x : or;
+    return {type: d.type, size: clamp(number(d.size, 4), ...TEXTURE_SIZE), depth: clamp(number(d.depth, 80), 0, 200), seed: Math.round(clamp(number(d.seed, 1), 0, 9999)), turn: d.turn ? 1 : 0, second: id(d.second), on: id(d.on)};
+}
+
 function paintFace(cube, settings, face, k, all) {
     const [axis, way, ua, ud, va, vd] = FACES[face], [lo, hi] = boundsOf(cube), [w, h] = sizeOf(cube, face, k), m = materialOf(settings);
     const image = new ImageData(w, h), matrix = cube.mesh.matrixWorld, n = V(...[0, 1, 2].map(i => i === axis ? way : 0)).transformDirection(matrix);
@@ -135,12 +261,18 @@ function paintFace(cube, settings, face, k, all) {
     const point = (x, y) => { const p = [0, 0, 0], s = (x + .5) / w, t = (y + .5) / h; p[axis] = way > 0 ? hi[axis] : lo[axis]; p[ua] = lo[ua] + (ud < 0 ? 1 - s : s) * (hi[ua] - lo[ua]); p[va] = lo[va] + (vd < 0 ? 1 - t : t) * (hi[va] - lo[va]); return p; };
     const world = p => V(p[0] - cube.origin[0], p[1] - cube.origin[1], p[2] - cube.origin[2]).applyMatrix4(matrix);
     const middle = world(point((w - 1) / 2, (h - 1) / 2)), radius = world(point(0, 0)).distanceTo(middle) + REACH;
-    const near = m.ao ? all.filter(b => b.cube !== cube && b.centre.distanceTo(middle) < b.radius + radius && b.centre.clone().sub(middle).dot(n) > -b.radius) : [];
+    const lit = settings.look || settings.plain || m.glow ? NO_LIGHT : lightOf(), ao = m.ao * lit.corners / 100, power = lit.light / 100, sun = V(...(LIGHTS[lit.from] || LIGHTS.left)[1]).normalize(), facing = Math.max(0, n.dot(sun));
+    const across = V().crossVectors(sun, Math.abs(sun.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), high = V().crossVectors(across, sun), reach = radius - REACH;
+    // Whatever is held in a hand moves too much to throw a shadow that stays.
+    const casters = power && facing > .01 ? all.filter(b => { if (b.cube === cube || /^weapon/i.test(b.cube.parent.name || '')) return false; const way = b.centre.clone().sub(middle), along = way.dot(sun); return along > -b.radius - reach && way.addScaledVector(sun, -along).length() < (b.radius + reach) * 1.05 + Math.max(0, along) * .15; }) : [];
+    const height = lit.ground ? Math.max(1, ...all.map(b => b.centre.y + b.radius * .5)) : 1;
+    const near = ao ? all.filter(b => b.cube !== cube && b.centre.distanceTo(middle) < b.radius + radius && b.centre.clone().sub(middle).dot(n) > -b.radius) : [];
     const trim = settings.trim && settings.edges ? materialOf({material: settings.trim}) : null, torn = (settings.torn || 0) * k / 2, seam = settings.seam || '';
+    const over = settings.texture && GENERATORS[settings.texture.type] ? settings.texture : null, generate = over && GENERATORS[over.type][1], big = over && Math.max(2, Math.round(over.size * k)), other = over && over.second ? materialOf({material: over.second}) : null;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const p = point(x, y), W = world(p), at = (y * w + x) * 4;
         let shade = m.base + (settings.bright || 0) / 100 + (n.y > 0 ? .10 : .16) * n.y - .05 * n.z;
-        shade += m.grain * (noise(...p, u, seed) - .5) + m.blotch * (noise(...p, 3 * u, seed + 1) + noise(...p, 7 * u, seed + 2) - 1);
+        shade += (over ? .5 : 1) * (m.grain * (noise(...p, u, seed) - .5) + m.blotch * (noise(...p, 3 * u, seed + 1) + noise(...p, 7 * u, seed + 2) - 1));
         if (side && h > 5) shade += m.sheen * (.5 - y / h);
         if (h > 3 && w > 2) {
             if (y === 0 && !(side && seam.includes('t'))) shade += m.edge; if (y === h - 1 && !(side && seam.includes('b'))) shade -= m.edge * (side ? .8 : -.4);
@@ -151,8 +283,15 @@ function paintFace(cube, settings, face, k, all) {
         if (m.streak) shade += m.streak * (noise(p[0], p[1] * .12, p[2], u, seed + 11) - .5);
         if (m.pattern === 'mail') shade += ((x + y) % 2 ? -.12 : .16) - (y % 3 === 2 ? .14 : 0);
         if (m.pattern === 'wrap' && (x + y) % 4 < 1) shade -= .22;
-        if (near.length) shade -= m.ao * (1 - lightAt(W.clone().addScaledVector(n, .12), n, near));
-        let colour = m.ramp[clamp(Math.round(shade * steps), 0, steps)], dark = 1;
+        let second = 0;
+        if (over) {
+            const from = Math.floor(p[ua] * k + 1e-4), a = ud < 0 ? -1 - from : from, b = Math.floor(p[va] * k + 1e-4) * (side ? -1 : 1) - (side ? 1 : 0), made = over.turn ? generate(b, a, big, over.seed || 1) : generate(a, b, big, over.seed || 1);
+            second = made[1]; shade += (second && !other && !made[0] ? -.6 : made[0]) * (second && other ? .16 : .36) * (over.depth ?? 80) / 100;
+        }
+        if (near.length) shade -= ao * (1 - lightAt(W.clone().addScaledVector(n, .12), n, near));
+        if (power) shade += power * (.78 * facing * (facing > .01 ? sunAt(W.clone().addScaledVector(n, .12), sun, across, high, casters) : 0) - .36);
+        if (lit.ground) shade -= lit.ground / 100 * .32 * (1 - clamp(W.y / height, 0, 1)) ** 1.4;
+        let colour = second && other ? other.ramp[clamp(Math.round((shade - m.base + other.base) * (other.ramp.length - 1)), 0, other.ramp.length - 1)] : m.ramp[clamp(Math.round(shade * steps), 0, steps)], dark = 1;
         if (trim && h > 3 && w > 3) {
             const e = settings.edges, thick = Math.max(1, Math.round(k)), top = e.includes('t'), low = e.includes('b'), sides = e.includes('s');
             if (side ? top && y < thick || low && y >= h - thick || sides && (x === 0 || x === w - 1) : y === 0 || y === h - 1 || x === 0 || x === w - 1) {
@@ -188,19 +327,20 @@ function shiftOf(cube, face, last, size, old) {
     return [one(ua, ud, size[0], old[0]), one(va, vd, size[1], old[1])];
 }
 
-let painting = false;
+let painting = false, waiting = 0;
 
 /**
  * Paints these cubes. All others keep their pixels, and so does everything that was painted by hand on other layers,
- * even where the layout of the texture changes.
+ * even where the layout of the texture changes. own has pictures for faces without a material, and details what goes on the layer Details.
  */
-async function paint(cubes, title, change) {
+async function paint(cubes, title, change, own, details) {
     if (painting) return say('Still painting');
     painting = true;
     try {
         if (!Modes.edit && !Modes.paint) Modes.options.edit.select();
         const before = new Map(cubes.map(c => [c, c.erethon_paint]));
         if (change) cubes.forEach(change);
+        carry(usedMaterials(cubes));
         scene.updateMatrixWorld(true);
         const k = detail(), all = boxes(), jobs = [], done = new Map();
         for (const cube of cubes) { const s = settingsOf(cube); if (s && !isHitbox(cube)) for (const face in FACES) if (cube.faces[face].texture !== null) jobs.push([cube, s, face]); }
@@ -211,13 +351,14 @@ async function paint(cubes, title, change) {
             done.get(cube)[face] = paintFace(cube, s, face, k, all);
             if (performance.now() - rest > 40) { Blockbench.setProgress(i / jobs.length); await new Promise(r => setTimeout(r, 0)); rest = performance.now(); }
         }
+        if (own) own.forEach((faces, cube) => done.set(cube, faces));
         const after = new Map(cubes.map(c => [c, c.erethon_paint]));
         before.forEach((value, cube) => cube.erethon_paint = value);
-        apply(done, after, title);
+        apply(done, after, title, details);
     } finally { painting = false; Blockbench.setProgress(0); }
 }
 
-function apply(done, settings, title) {
+function apply(done, settings, title, details) {
     let texture = paintTexture(); const k = detail(), fresh = !texture;
     const tenants = [];
     for (const cube of Cube.all) {
@@ -229,6 +370,8 @@ function apply(done, settings, title) {
         }
     }
     const elements = [...new Set([...settings.keys(), ...tenants.map(t => t.cube)])];
+    // After opening a file no layer is selected, and Blockbench cannot undo to that.
+    if (texture && texture.layers_enabled && !texture.selected_layer) texture.selected_layer = texture.layers.find(l => l.name === 'Details') || texture.layers.at(-1);
     Undo.initEdit({elements, textures: fresh ? [] : [texture], bitmap: true, selected_texture: true});
     settings.forEach((value, cube) => cube.erethon_paint = value);
     if (!tenants.length) { Undo.finishEdit(title, {elements, textures: fresh ? [] : [texture], bitmap: true}); return; }
@@ -271,6 +414,10 @@ function apply(done, settings, title) {
         }
         if (layer === base) for (const t of tenants) if (t.image) layer.ctx.putImageData(t.image, ...t.at);
     }
+    if (details) {
+        const { ctx } = texture.layers.find(l => l.name === 'Details') || texture.layers.at(-1); ctx.imageSmoothingEnabled = false;
+        for (const t of tenants) { const image = details.get(t.cube) && details.get(t.cube)[t.face]; if (image) { ctx.clearRect(...t.at, ...t.size); ctx.drawImage(image, ...t.at, ...t.size); } }
+    }
     texture.width = texture.height = size; texture.uv_width = texture.uv_height = size;
     const unit = Format.per_texture_uv_size ? 1 : Project.texture_width / size;
     for (const cube of new Set(tenants.map(t => t.cube))) {
@@ -279,7 +426,7 @@ function apply(done, settings, title) {
         const s = settingsOf(cube);
         if (s && done.has(cube)) {
             cube.erethon_paint = JSON.stringify({...s, detail: k, box: boundsOf(cube)});
-            if (cube.light_emission !== undefined) cube.light_emission = (MATERIALS[s.material] || {}).glow || 0;
+            if (cube.light_emission !== undefined) cube.light_emission = glowOf(cube);
         }
     }
     for (const t of tenants) {
@@ -779,20 +926,439 @@ function repairAll(problems) {
     Undo.finishEdit('Repair for the game', {outliner: true, elements: Outliner.elements.slice(), groups: Group.all.slice(), animations: Animation.all.slice()}); Canvas.updateAll();
 }
 
+// -- Library: what people made themselves, kept on this computer
+
+const KINDS = {material: 'Materials', texture: 'Textures', animation: 'Animations', pose: 'Poses', part: 'Parts', creature: 'Creatures'};
+let library = [];
+/** What everybody has. It comes with the plugin and is not stored. */
+let included = null;
+const starter = () => included ||= TEXTURES.map(([name, tag, type, size, depth, on, second, turn]) => { const data = cleanTexture({type, size, depth, on, second, turn}); return {id: 'starter_' + name, kind: 'texture', name, tag, changed: 1, data, thumb: drawTexture(document.createElement('canvas'), data).toDataURL(), starter: true}; });
+
+/** All entries are in the storage of Blockbench, which has room for textures too. */
+async function store(mode, work) {
+    const db = await new Promise((ok, no) => { const r = indexedDB.open('erethon_library', 1); r.onupgradeneeded = () => r.result.createObjectStore('entries', {keyPath: 'id'}); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    try { return await new Promise((ok, no) => { const t = db.transaction('entries', mode), q = work(t.objectStore('entries')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); } finally { db.close(); }
+}
+const refreshPanels = () => ['erethon_materials', 'erethon_library'].forEach(id => { const p = Interface.Panels[id]; if (p && p.inside_vue && p.inside_vue.refresh) p.inside_vue.refresh(); });
+async function openLibrary() { library = [...await store('readonly', s => s.getAll()), ...starter()].sort((a, b) => a.name.localeCompare(b.name)); refreshPanels(); }
+async function keep(entries) { await store('readwrite', s => { entries.forEach(e => s.put(e)); }); await openLibrary(); }
+async function forget(entry) { await store('readwrite', s => s.delete(entry.id)); await openLibrary(); }
+const newEntry = (kind, name, tag, data, more = {}) => ({id: guid(), kind, name, tag: tag || '', changed: Date.now(), data, ...more});
+
+/** Asks for a name and a tag. again is the entry that is replaced, if there is one. */
+function askName(title, name, again) {
+    return new Promise(ok => { let done = false; new Dialog({id: 'erethon_name', title, form: {name: {label: 'Name', type: 'text', value: again ? again.name : name}, tag: {label: 'Tag', type: 'text', value: again ? again.tag : '', placeholder: 'undead, town, boss'}},
+        onConfirm(f) { done = true; this.hide(); ok({name: f.name.trim() || name, tag: f.tag.trim()}); }, onCancel() { if (!done) ok(null); }}).show(); });
+}
+const ask = (title, message, yes) => new Promise(ok => Blockbench.showMessageBox({title, message, buttons: [yes, 'Cancel'], cancelIndex: 1}, b => ok(b === 0)));
+
+async function save(kind, name, make, again) {
+    const words = await askName(again ? `Replace ${again.name}` : `Save to library`, name, again); if (!words) return;
+    const {data, ...more} = await make(), entry = newEntry(kind, words.name, words.tag, data, more); if (again) entry.id = again.id;
+    await keep([entry]); showShelf(kind); say(`${words.name} is in the library`); return entry;
+}
+
+/** Pictures of these cubes. With an animation it is a strip of frames. */
+function photograph(cubes, animation, size = 96, back = false) {
+    const frames = animation ? 10 : 1, shown = new Set(cubes), strip = document.createElement('canvas'), box = new THREE.Box3(), hidden = Cube.all.map(c => [c, c.mesh.visible]);
+    strip.width = size * frames; strip.height = size; if (!cubes.length) return strip.toDataURL();
+    const renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, preserveDrawingBuffer: true}); renderer.setSize(size, size); renderer.setClearColor(0, 0);
+    if (!animation) scene.updateMatrixWorld(true); else restPose();
+    const at = f => animation.length * 20 * f / frames, reach = () => cubes.forEach(c => box.expandByObject(c.mesh)); if (animation) for (let f = 0; f < frames; f += 2) sample(animation, at(f), at(f), 1, reach); else reach();
+    // Long things, such as weapons, are seen from the side.
+    const extent = box.getSize(V()), long = !animation && extent.z > 14 && extent.z > extent.x * 2 && !back, lines = Cube.all.filter(c => c.mesh.outline && c.mesh.outline.visible);
+    const middle = box.getCenter(V()), radius = Math.max(1, box.getSize(V()).length() / 2) * .92, camera = new THREE.OrthographicCamera(-radius, radius, radius, -radius, .1, radius * 20);
+    camera.position.copy(middle).add(V(long ? -1 : -.62, .42, back ? 1 : long ? -.35 : -1).normalize().multiplyScalar(radius * 8)); camera.lookAt(middle); camera.updateMatrixWorld(true);
+    let i = 0; const shoot = () => { renderer.render(scene, camera); strip.getContext('2d').drawImage(renderer.domElement, i++ * size, 0, size, size); };
+    try {
+        hidden.forEach(([c]) => c.mesh.visible = shown.has(c)); lines.forEach(c => c.mesh.outline.visible = false);
+        Canvas.withoutGizmos(() => { if (animation) for (let f = 0; f < frames; f++) sample(animation, at(f), at(f), 1, shoot); else shoot(); });
+    } finally { hidden.forEach(([c, was]) => c.mesh.visible = was); lines.forEach(c => c.mesh.outline.visible = true); renderer.dispose(); renderer.forceContextLoss(); }
+    return strip.toDataURL('image/webp', .8);
+}
+
+// Own materials. A model carries a copy of those it uses, so that it looks the same for everybody.
+
+const LOOKS = {base: ['Brightness', .15, .9], grain: ['Grain', 0, .4], blotch: ['Patches', 0, .4], edge: ['Bright edges', 0, .4], fold: ['Folds', 0, .4], scratch: ['Scratches', 0, .3], streak: ['Wood grain', 0, .4], sheen: ['Shine from above', 0, .4], ao: ['Shadows', 0, 1]};
+const PATTERNS = {'': 'None', mail: 'Rings', wrap: 'Wrapped'};
+const hex = c => '#' + c.map(x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join('');
+const usedMaterials = cubes => [...new Set(cubes.map(settingsOf).filter(Boolean).flatMap(s => [s.material, s.edges && s.trim, s.texture && s.texture.second]).filter(id => id && !MATERIALS[id]))];
+const fromLibrary = id => { const e = library.find(e => e.kind === 'material' && e.id === id); return e && {...e.data, label: e.name, changed: e.changed}; };
+
+/** Only what a material can have, for those that come from a file. */
+function cleanMaterial(m) {
+    const colours = (Array.isArray(m && m.colours) ? m.colours : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 9); if (colours.length < 2) return null;
+    const clean = {colours}; for (const [k, [, low, high]] of Object.entries(LOOKS)) if (Number.isFinite(m[k])) clean[k] = clamp(m[k], low, high);
+    if (PATTERNS[m.pattern] && m.pattern) clean.pattern = m.pattern; if (m.glow > 0) clean.glow = 15; return clean;
+}
+
+/** Puts copies of materials into this model. */
+function carry(ids, from = {}, again) {
+    const all = copies(); let changed = false;
+    for (const id of ids) if (!MATERIALS[id] && (again || !all[id])) { const m = from[id] || fromLibrary(id) || ModelProject.all.map(p => copies(p)[id]).find(Boolean); if (m) { all[id] = m; changed = true; } }
+    if (changed) { Project.erethon_materials = JSON.stringify(all); Project.saved = false; }
+}
+const outdated = () => Project ? Object.entries(copies()).filter(([id, m]) => { const e = library.find(e => e.id === id); return e && e.changed > (m.changed || 0); }).map(([id]) => id) : [];
+async function updateMaterials(ids) {
+    carry(ids, {}, true); const cubes = cubesOf().filter(c => usedMaterials([c]).some(id => ids.includes(id))); if (cubes.length) await paint(cubes, 'Update materials'); refreshPanels();
+}
+
+const sampleCube = () => ({from: [0, 0, 0], to: [16, 16, 8], origin: [0, 0, 0], inflate: 0, uuid: 'sample', mesh: {matrixWorld: new THREE.Matrix4()}});
+function drawMaterial(canvas, look) { const image = paintFace(sampleCube(), {material: 'sample', look}, 'north', 2, []); canvas.width = image.width; canvas.height = image.height; canvas.getContext('2d').putImageData(image, 0, 0); return canvas; }
+
+function dialogMaterial(entry) {
+    const cubes = entry || !Project ? [] : chosen(), s = cubes[0] && settingsOf(cubes[0]), like = entry ? entry.data : {...lookup(s ? s.material : 'cloth')};
+    const plain = m => ({...PLAIN, base: .5, pattern: '', ...m, colours: m.colours.slice(), glow: !!m.glow});
+    const start = plain(like); if (s && !entry) { if (s.color) start.colours = rampOf(s.color, start.colours.length).map(hex); start.base = clamp(start.base + (s.bright || 0) / 100, .15, .9); }
+    const inUse = entry && Project && copies()[entry.id];
+    const dialog = new Dialog({id: 'erethon_material', title: entry ? `Change ${entry.name}` : 'New material', width: 560, buttons: ['dialog.confirm', 'dialog.cancel'],
+        component: {
+            data: () => ({m: start, name: entry ? entry.name : '', tag: entry ? entry.tag : '', like: '', here: !!inUse, inUse: !!inUse, paintIt: cubes.length > 0, count: cubes.length, sliders: LOOKS, patterns: PATTERNS, options: choices()}),
+            mounted() { this.draw(); }, watch: {m: {deep: true, handler() { this.draw(); }}},
+            methods: {
+                draw() { drawMaterial(this.$refs.look, toMaterial(this.m)); },
+                take(id) { if (id) this.m = plain(lookup(id)); this.like = id; },
+                shades(colour) { this.m.colours = rampOf(colour, Math.max(5, this.m.colours.length)).map(hex); }
+            },
+            template: `<div class="erethon_material"><canvas ref="look"></canvas><div>
+                <label>Name<input class="dark_bordered" type="text" v-model="name" placeholder="Frost steel"></label><label>Tag<input class="dark_bordered" type="text" v-model="tag"></label>
+                <label>Start from<select :value="like" @change="take($event.target.value)"><option value="">This one</option><option v-for="(n, id) in options" :value="id">{{ n }}</option></select></label>
+                <label>All shades of<input type="color" :value="m.colours[Math.floor(m.colours.length / 2)]" @change="shades($event.target.value)"></label>
+                <label>Dark to bright<span class="colours"><input v-for="(c, i) in m.colours" type="color" :value="c" @input="$set(m.colours, i, $event.target.value)"></span>
+                    <button :disabled="m.colours.length < 3" @click.prevent="m.colours.pop()">−</button><button :disabled="m.colours.length > 8" @click.prevent="m.colours.push(m.colours[m.colours.length - 1])">+</button></label>
+                <label v-for="(l, k) in sliders">{{ l[0] }}<input type="range" :min="l[1]" :max="l[2]" step="0.01" v-model.number="m[k]"></label>
+                <label>Pattern<select v-model="m.pattern"><option v-for="(n, id) in patterns" :value="id">{{ n }}</option></select></label><label>Glows<input type="checkbox" v-model="m.glow"></label>
+                <label v-if="inUse">Change this model too<input type="checkbox" v-model="here"></label><label v-if="count">Use it on the selected cubes<input type="checkbox" v-model="paintIt"></label></div></div>`
+        },
+        onConfirm: guard(async function () {
+            const v = dialog.content_vue; const made = newEntry('material', v.name.trim() || 'Own material', v.tag.trim(), toMaterial(v.m)); if (entry) made.id = entry.id;
+            made.thumb = drawMaterial(document.createElement('canvas'), made.data).toDataURL(); const [here, paintIt] = [v.here, v.paintIt]; dialog.hide();
+            await keep([made]); showShelf('material');
+            if (inUse && here) await updateMaterials([made.id]);
+            if (cubes.length && paintIt) { await paint(cubes, 'Use a new material', c => give(c, {material: made.id, color: '', bright: 0})); refreshPanels(); }
+        })});
+    dialog.show();
+}
+function dialogTexture(entry) {
+    const cubes = entry || !Project ? [] : chosen(), s = cubes[0] && settingsOf(cubes[0]), start = cleanTexture(entry ? entry.data : s && s.texture ? {...s.texture, on: s.material} : {type: 'bricks', size: 3, on: s ? s.material : 'stone'});
+    const dialog = new Dialog({id: 'erethon_texture', title: entry ? `Change ${entry.name}` : 'New texture', width: 560, buttons: ['dialog.confirm', 'dialog.cancel'],
+        component: {
+            data: () => ({d: start, name: entry && !entry.starter ? entry.name : '', tag: entry ? entry.tag : '', paintIt: cubes.length > 0, count: cubes.length, kinds: Object.fromEntries(Object.entries(GENERATORS).map(([id, g]) => [id, g[0]])), options: choices()}),
+            mounted() { this.draw(); }, watch: {d: {deep: true, handler() { this.draw(); }}}, methods: {draw() { drawTexture(this.$refs.look, this.d); }},
+            template: `<div class="erethon_material"><canvas ref="look"></canvas><div>
+                <label>Name<input class="dark_bordered" type="text" v-model="name" placeholder="Castle wall"></label><label>Tag<input class="dark_bordered" type="text" v-model="tag"></label>
+                <label>Kind<select v-model="d.type"><option v-for="(n, id) in kinds" :value="id">{{ n }}</option></select></label>
+                <label>Size<input type="range" min="1" max="24" step="0.5" v-model.number="d.size"></label><label>Depth<input type="range" min="0" max="200" step="5" v-model.number="d.depth"></label>
+                <label>Turned<input type="checkbox" :checked="d.turn" @change="d.turn = $event.target.checked ? 1 : 0"></label><label>Made for<select v-model="d.on"><option v-for="(n, id) in options" :value="id">{{ n }}</option></select></label>
+                <label>Second material<select v-model="d.second"><option value="">None</option><option v-for="(n, id) in options" :value="id">{{ n }}</option></select></label>
+                <button class="wide" @click.prevent="d.seed = 1 + Math.floor(Math.random() * 9000)">Other variant</button><label v-if="count">Use it on the selected cubes<input type="checkbox" v-model="paintIt"></label></div></div>`
+        },
+        onConfirm: guard(async function () {
+            const v = dialog.content_vue, data = cleanTexture(v.d), paintIt = v.paintIt, made = newEntry('texture', v.name.trim() || GENERATORS[data.type][0], v.tag.trim(), {...data, materials: ownOf(data)}); if (entry && !entry.starter) made.id = entry.id;
+            made.thumb = drawTexture(document.createElement('canvas'), data).toDataURL(); dialog.hide(); await keep([made]); showShelf('texture');
+            if (cubes.length && paintIt) await putTexture(made, cubes);
+        })});
+    dialog.show();
+}
+const ownOf = d => Object.fromEntries([d.on, d.second].filter(id => id && !MATERIALS[id]).map(id => [id, lookup(id)]));
+/** Cubes keep their material. Those without one get that of the texture. */
+function putTexture(entry, cubes, both) {
+    const {on, materials = {}, ...texture} = entry.data; if (!cubes.length) return say('Select the cubes for it first');
+    carry(Object.keys(materials), materials); return paint(cubes, 'Change texture', c => { const s = settingsOf(c); give(c, {texture: {...texture, id: entry.id}, ...both || !s ? {material: on, color: ''} : {}}); }).then(refreshPanels);
+}
+const toMaterial = m => cleanMaterial({...m, glow: m.glow ? 15 : 0});
+
+// Animations and poses. They are matched by the names of the bones, and distances grow with the creature.
+
+const nameWords = name => name.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase().split(/[^a-z0-9]+/).filter(w => w && w !== 'h').map(w => ({right: 'r', left: 'l'}[w] || w)).sort().join('_');
+const OTHER = {r: 'l', l: 'r', R: 'L', L: 'R', right: 'left', left: 'right', Right: 'Left', Left: 'Right', RIGHT: 'LEFT', LEFT: 'RIGHT'};
+const otherSide = name => name.replace(/(^|[^a-zA-Z])(r|l|R|L|right|left|Right|Left|RIGHT|LEFT)(?![a-z])/g, (_, a, s) => a + OTHER[s]).replace(/([a-z])(Right|Left)(?![a-z])/g, (_, a, s) => a + OTHER[s]);
+const bonesOf = () => Group.all.filter(g => !isHitbox(g));
+function findBone(name) { const all = bonesOf(), low = name.toLowerCase(), words = nameWords(name); return all.find(g => g.name.toLowerCase() === low) || all.find(g => nameWords(g.name) === words) || null; }
+
+function measure() {
+    const all = legs(), box = new THREE.Box3(); cubesOf().forEach(c => box.expandByObject(c.mesh));
+    return {legs: all.length ? all.reduce((s, l) => s + l.a + l.b, 0) / all.length : 0, height: box.isEmpty() ? 16 : Math.max(1, box.max.y - box.min.y)};
+}
+const growth = (was, now) => was.legs && now.legs ? now.legs / was.legs : now.height / was.height;
+/** How a leg stands at rest. Turns only fit another leg if that one stands alike. */
+const shapeOf = leg => [leg.knee.clone().sub(leg.hip), leg.ankle.clone().sub(leg.knee)].flatMap(v => v.divideScalar(leg.a + leg.b).toArray()).map(x => round(x, 3));
+
+function animationData(animation) {
+    const bones = {}, feet = {}, size = measure(), ticks = Math.max(1, Math.round(animation.length * 20));
+    for (const id in animation.animators) {
+        const animator = animation.animators[id], bone = Group.all.find(g => g.uuid === id); if (!bone || !animator.keyframes.length) continue;
+        bones[bone.name] = animator.keyframes.map(k => { const copy = k.getUndoCopy(); delete copy.animator; return JSON.parse(JSON.stringify(copy)); });
+    }
+    const all = legs(); all.forEach(l => feet[l.foot.name] = {shape: shapeOf(l), on: [l.upper.name, l.lower.name], way: []});
+    if (all.length) sample(animation, 0, ticks, 1, () => all.forEach(l => {
+        const long = l.a + l.b, at = pivotOf(l.foot).sub(l.ankle).divideScalar(long), turn = new THREE.Euler().setFromQuaternion(turnOf(l.foot.mesh).multiply(l.turns[2].clone().invert()), 'YXZ');
+        feet[l.foot.name].way.push([...at.toArray(), -turn.x / RAD].map(x => round(x, 3)));
+    }));
+    return {name: animation.name, length: animation.length, loop: animation.loop, bones, feet, size, loose: bonesOf().filter(swings).map(b => b.name)};
+}
+
+const saveAnimation = (animation, again) => {
+    if (!animation || !(animation instanceof Animation)) return say('Select an animation first');
+    return save('animation', animation.name, () => ({data: animationData(animation), thumb: photograph(cubesOf().filter(c => c.visibility !== false), animation), frames: 10, long: animation.length}), again);
+};
+
+const times = (value, factor) => { const n = Number(value); return factor === 1 || value === undefined ? value : isNaN(n) || String(value).trim() === '' ? `(${value}) * ${factor}` : String(round(n * factor, 3)); };
+const mirrorSigns = {rotation: [1, -1, -1], position: [-1, 1, 1], scale: [1, 1, 1]};
+
+function addAnimation(entry, o) {
+    const d = entry.data; if (!Modes.animate) Modes.options.animate.select();
+    const size = growth(d.size, measure()), slow = 100 / o.speed, old = Animation.all.find(a => a.name === o.name), ticks = Math.max(1, Math.round(d.length * 20 * slow));
+    Undo.initEdit({animations: old ? [old] : []});
+    const animation = old || new Animation({name: o.name, length: ticks / 20, loop: d.loop, snapping: 20}).add(false);
+    animation.length = ticks / 20; animation.snapping = 20; animation.loop = d.loop; animation.select();
+    for (const id in animation.animators) { const a = animation.animators[id]; for (const c in a.channels) if (a[c]) a[c].splice(0); }
+    for (const name in d.bones) {
+        const bone = o.match[name]; if (!bone) continue;
+        const animator = animatorOf(animation, bone), taken = new Set();
+        for (const key of d.bones[name]) {
+            const tick = Math.min(ticks, Math.round(key.time * 20 * slow)), spot = key.channel + tick; if (!animator[key.channel] || taken.has(spot)) continue; taken.add(spot);
+            const signs = (o.mirror ? mirrorSigns[key.channel] : null) || [1, 1, 1], factor = signs.map(x => round(x * (key.channel === 'position' ? size : 1), 5)), copy = JSON.parse(JSON.stringify(key)); copy.time = round(tick / 20);
+            for (const point of copy.data_points) ['x', 'y', 'z'].forEach((a, i) => { if (point[a] !== undefined) point[a] = times(point[a], factor[i]); });
+            for (const k of ['bezier_left_value', 'bezier_right_value']) if (copy[k]) copy[k] = copy[k].map((x, i) => x * factor[i]);
+            for (const k of ['bezier_left_time', 'bezier_right_time']) if (copy[k]) copy[k] = copy[k].map(x => x * slow);
+            animator.addKeyframe(copy);
+        }
+    }
+    if (o.feet) {
+        const ways = new Map(Object.keys(d.feet).map(n => [findBone(o.mirror ? otherSide(n) : n), d.feet[n].way]));
+        moveLegs(animation, (leg, t) => {
+            const way = ways.get(leg.foot); if (!way || !way.length) return [0, 0, 0, 0];
+            const at = clamp(t / ticks * (way.length - 1), 0, way.length - 1), i = Math.floor(at), a = way[i], b = way[Math.min(way.length - 1, i + 1)], long = leg.a + leg.b;
+            return a.map((x, c) => (x + (b[c] - x) * (at - i)) * (c === 3 ? 1 : long * (o.mirror && c === 0 ? -1 : 1)));
+        });
+    }
+    if (o.cloth) swing(animation, {much: 100, wind: /walk|run/i.test(o.name) ? 110 : 12});
+    Undo.finishEdit(`Add ${o.name}`, {animations: [animation]}); Animator.preview(); return animation;
+}
+
+function dialogAnimation(entry, mirror = false) {
+    if (!Project || !bonesOf().length) return say('The model needs bones first');
+    const d = entry.data, names = Object.keys(d.bones), all = legs(), fits = Object.keys(d.feet).some(findBone);
+    // Cloth swings by itself, and legs that are built in another way cannot follow these.
+    const byItself = new Set([...d.loose || [], ...fits ? [] : Object.entries(d.feet).flatMap(([n, f]) => [n, ...f.on])]), missing = names.filter(n => !findBone(n) && !byItself.has(n));
+    // With the same legs, the turns fit as they are. Others have to reach for the ground themselves.
+    const known = Object.keys(d.feet).map(n => [findBone(n), d.feet[n]]), other = all.some(l => { const f = known.find(([b]) => b === l.foot); return f && shapeOf(l).some((x, i) => Math.abs(x - f[1].shape[i]) > .03) || f && !d.bones[f[1].on[0]]; });
+    if (Modes.animate) Animator.preview();
+    const options = {'': 'Leave out', ...Object.fromEntries(bonesOf().map(g => [g.uuid, g.name]))};
+    const form = {name: {label: 'Name', type: 'text', value: /^(idle|walk|spawn|death)$/.test(entry.data.name || '') ? entry.data.name : entry.name.toLowerCase().replace(/[^a-z0-9_]+/g, '_')}, speed: {label: 'Speed in percent', type: 'range', value: 100, min: 40, max: 220, step: 5, editable_range_label: true},
+        mirror: {label: 'Other side', type: 'checkbox', value: mirror}, feet: {label: 'Fit the feet to these legs', type: 'checkbox', value: other, condition: () => known.some(([b]) => b)}, cloth: {label: 'Swing cloth, hair and tails', type: 'checkbox', value: chains().length > 0}};
+    if (missing.length) { form.info = {type: 'info', text: missing.length === names.filter(n => !byItself.has(n)).length ? 'No bone has the same name. Choose which ones move.' : 'These bones have other names here:'}; missing.forEach((n, i) => form['bone_' + i] = {label: n, type: 'select', options, value: ''}); }
+    if (Modes.animate) Animator.preview();
+    new Dialog({id: 'erethon_add_animation', title: `Add ${entry.name}`, form, async onConfirm(f) {
+        this.hide(); const name = f.name.trim() || 'attack';
+        if (Animation.all.some(a => a.name === name) && !await ask('Add animation', `This replaces the animation ${name}.`, 'Replace')) return;
+        const match = {}; for (const n of names) { const i = missing.indexOf(n); match[n] = i < 0 ? findBone(f.mirror ? otherSide(n) : n) || findBone(n) : f['bone_' + i] ? Group.all.find(g => g.uuid === f['bone_' + i]) : null; }
+        guard(addAnimation)(entry, {...f, name, match});
+    }}).show();
+}
+
+/** How every bone stands at this moment. Swinging parts find their own place. */
+function poseData(animation) {
+    const bones = {}; for (const bone of bonesOf()) { if (swings(bone)) continue; const a = animation.animators[bone.uuid], at = c => a && a[c].length ? (a.interpolate(c) || [0, 0, 0]).map(x => round(x, 3)) : [0, 0, 0]; bones[bone.name] = {rotation: at('rotation'), position: at('position')}; }
+    return {bones, size: measure()};
+}
+const savePose = again => {
+    const animation = Animation.selected; if (!Modes.animate || !(animation instanceof Animation)) return say('Go to a pose in an animation first');
+    return save('pose', `${animation.name} pose`, () => { const data = poseData(animation); Animator.preview(); return {data, thumb: photograph(cubesOf().filter(c => c.visibility !== false))}; }, again);
+};
+function addPose(entry, mirror) {
+    const animation = Animation.selected; if (!Modes.animate || !(animation instanceof Animation)) return say('Select the animation for it first');
+    const d = entry.data, size = growth(d.size, measure()), time = round(Math.round(Timeline.time * 20) / 20); let count = 0;
+    Undo.initEdit({animations: [animation]});
+    for (const name in d.bones) {
+        const bone = findBone(mirror ? otherSide(name) : name); if (!bone) continue; count++; const animator = animatorOf(animation, bone);
+        for (const channel of ['rotation', 'position']) {
+            const value = d.bones[name][channel].map((x, i) => round(x * (mirror ? mirrorSigns[channel][i] : 1) * (channel === 'position' ? size : 1), 3));
+            if (value.every(x => !x) && !animator[channel].length) continue;
+            animator[channel].filter(k => Math.abs(k.time - time) < .01).forEach(k => k.remove());
+            animator.addKeyframe({channel, time, interpolation: 'catmullrom', data_points: [{x: value[0], y: value[1], z: value[2]}]});
+        }
+    }
+    Undo.finishEdit('Add pose', {animations: [animation]}); Timeline.setTime(time); Animator.preview(); say(count ? `${entry.name} at ${time} s` : 'No bone has the same name');
+}
+
+// Parts: bones and cubes with their look
+
+const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); c.getContext('2d').imageSmoothingEnabled = false; return c; };
+const selectedNodes = () => { const all = [...Group.all.filter(g => g.selected), ...Cube.selected], inside = n => { for (let p = n.parent; isBone(p); p = p.parent) if (all.includes(p)) return true; return false; }; return all.filter(n => !isHitbox(n) && !inside(n)); };
+const cubesIn = nodes => { const found = []; const walk = n => { if (n instanceof Cube) found.push(n); else if (isBone(n)) n.children.forEach(walk); }; nodes.forEach(walk); return found; };
+
+/** The picture on a face, the way it looks from outside. */
+function cutFace(canvas, texture, f) {
+    const sx = canvas.width / texture.getUVWidth(), sy = (texture.display_height || canvas.height) / texture.getUVHeight(), [a, b, c, d] = f.uv, x = Math.round(Math.min(a, c) * sx), y = Math.round(Math.min(b, d) * sy), w = Math.max(1, Math.round(Math.abs(c - a) * sx)), h = Math.max(1, Math.round(Math.abs(d - b) * sy));
+    const turn = (f.rotation || 0) / 90 % 4, out = canvasOf(turn % 2 ? h : w, turn % 2 ? w : h), ctx = out.getContext('2d');
+    ctx.translate(out.width / 2, out.height / 2); ctx.rotate(turn * Math.PI / 2); ctx.scale(c < a ? -1 : 1, d < b ? -1 : 1); ctx.drawImage(canvas, x, y, w, h, -w / 2, -h / 2, w, h); return out;
+}
+
+function partData(nodes) {
+    const cubes = cubesIn(nodes), parent = isBone(nodes[0].parent) ? nodes[0].parent : null, painted = paintTexture(), tiles = [];
+    // Materials are painted anew, so that only what was drawn by hand has to be kept.
+    let hand = null; if (painted && painted.layers_enabled) { hand = canvasOf(painted.width, painted.height); const base = painted.layers.find(l => l.name === 'Materials') || painted.layers[0]; for (const l of painted.layers) if (l !== base && l.visible !== false) hand.getContext('2d').drawImage(l.canvas, l.offset[0], l.offset[1]); }
+    const tree = node => {
+        if (isBone(node)) return {name: node.name, origin: node.origin.slice(), rotation: node.rotation.slice(), role: node.erethon_role || '', children: node.children.filter(c => isBone(c) || c instanceof Cube).map(tree)};
+        const s = settingsOf(node), faces = {}; if (s) { delete s.box; delete s.detail; }
+        for (const face in FACES) {
+            const f = node.faces[face], texture = f.getTexture(); if (f.texture === null) { faces[face] = null; continue; }
+            const from = s ? texture === painted && hand : texture && texture.canvas; if (!from) continue;
+            const image = cutFace(from, texture, f); if (s && !image.getContext('2d').getImageData(0, 0, image.width, image.height).data.some((x, i) => i % 4 === 3 && x)) continue;
+            const tile = {size: [image.width, image.height], image}; tiles.push(tile); faces[face] = tile;
+        }
+        return {cube: true, name: node.name, from: node.from.slice(), to: node.to.slice(), origin: node.origin.slice(), rotation: node.rotation.slice(), inflate: node.inflate || 0, light: node.light_emission || 0, paint: s, faces};
+    };
+    const roots = nodes.map(tree); let size = 16; const order = tiles.slice().sort((a, b) => b.size[1] - a.size[1] || b.size[0] - a.size[0]);
+    while (!pack(order, size)) if ((size *= 2) > 4096) throw new Error('The part has too much texture for the library');
+    const sheet = canvasOf(size, size); for (const t of tiles) { sheet.getContext('2d').drawImage(t.image, ...t.at); t.at = [...t.at, ...t.size]; delete t.image; delete t.size; }
+    return {roots, sheet: tiles.length ? sheet.toDataURL() : '', on: parent ? parent.name : '', anchor: parent ? parent.origin.slice() : [0, 0, 0], size: measure(), materials: Object.fromEntries(usedMaterials(cubes).map(id => [id, lookup(id)]))};
+}
+const savePart = again => {
+    const nodes = Project ? selectedNodes() : []; if (!cubesIn(nodes).length) return say('Select the bones or cubes of the part first');
+    if (!Modes.edit) Modes.options.edit.select();
+    return save('part', nodes[0].name, () => ({data: partData(nodes), thumb: photograph(cubesIn(nodes))}), again);
+};
+
+const loadImage = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The picture of this part is broken')); i.src = url; });
+
+async function addPart(entry, o) {
+    const d = entry.data, sheet = d.sheet ? await loadImage(d.sheet) : null, target = o.on, k = o.scale / 100, flipIt = o.mirror ? -1 : 1, base = target ? target.origin : [d.anchor[0] * flipIt * k, d.anchor[1] * k, d.anchor[2] * k];
+    if (!Modes.edit) Modes.options.edit.select();
+    const place = p => p.map((x, i) => round(base[i] + (x - d.anchor[i]) * k * (i === 0 ? flipIt : 1))), turn = r => o.mirror ? [r[0], round(-r[1]), round(-r[2])] : r.slice();
+    const cubes = [], groups = [], own = new Map(), details = new Map(), roots = [], gone = o.instead && target ? target.children.filter(n => n instanceof Cube) : [];
+    carry(Object.keys(d.materials), d.materials);
+    Undo.initEdit({outliner: true, elements: gone, groups: []}); gone.forEach(n => n.remove());
+    const build = (node, parent) => {
+        if (!node.cube) {
+            const g = new Group({name: freeName(o.mirror ? otherSide(node.name) : node.name), origin: place(node.origin), rotation: turn(node.rotation), erethon_role: node.role}); g.addTo(parent).init(); groups.push(g); node.children.forEach(c => build(c, g)); return g;
+        }
+        const [from, to] = lowHigh(place(node.from), place(node.to)), c = new Cube({name: o.mirror ? otherSide(node.name) : node.name, from, to, origin: place(node.origin), rotation: turn(node.rotation), inflate: node.inflate * k, box_uv: false, autouv: 0, light_emission: node.light});
+        c.addTo(parent).init(); cubes.push(c); if (node.paint) c.erethon_paint = JSON.stringify(node.paint);
+        for (const face in node.faces) {
+            const tile = node.faces[face], side = o.mirror ? {east: 'west', west: 'east'}[face] || face : face; if (!tile) { c.faces[side].extend({texture: null}); continue; }
+            const [x, y, w, h] = tile.at, image = canvasOf(w, h), ctx = image.getContext('2d'); if (o.mirror) { ctx.translate(w, 0); ctx.scale(-1, 1); } ctx.drawImage(sheet, x, y, w, h, 0, 0, w, h);
+            const all = node.paint ? details : own; if (!all.has(c)) all.set(c, {}); all.get(c)[side] = node.paint ? image : ctx.getImageData(0, 0, w, h);
+        }
+        return c;
+    };
+    for (const node of d.roots) roots.push(build(node, target || 'root'));
+    Undo.finishEdit(`Add ${entry.name}`, {outliner: true, elements: cubes, groups}); Canvas.updateAll();
+    await paint(cubes, `Paint ${entry.name}`, null, own, details);
+    unselectAllElements(); roots.forEach(n => isBone(n) ? n.multiSelect() : n.markAsSelected()); updateSelection(); return roots;
+}
+
+function dialogPart(entry, mirror = false) {
+    if (!Project) { newProject(Formats.free); Project.name = 'creature'; }
+    if (!Modes.edit) Modes.options.edit.select();
+    const d = entry.data, picked = Group.first_selected || chosen()[0]?.parent, auto = isBone(picked) && !isHitbox(picked) ? picked : null, size = cubesOf().length ? clamp(Math.round(growth(d.size, measure()) * 20) * 5, 10, 400) : 100;
+    const options = {name: d.on ? `Bone called ${d.on}, or none` : 'No bone', ...Object.fromEntries(bonesOf().map(g => [g.uuid, g.name]))};
+    new Dialog({id: 'erethon_add_part', title: `Add ${entry.name}`, form: {on: {label: 'Attach to', type: 'select', options, value: auto ? auto.uuid : 'name'}, scale: {label: 'Size in percent', type: 'range', value: Math.abs(size - 100) < 10 ? 100 : size, min: 10, max: 400, step: 5, editable_range_label: true}, mirror: {label: 'Other side', type: 'checkbox', value: mirror}, instead: {label: 'Replace the cubes of that bone', type: 'checkbox', value: !!d.instead}},
+        onConfirm(f) { this.hide(); const on = f.on !== 'name' ? Group.all.find(g => g.uuid === f.on) : d.on ? findBone(f.mirror ? otherSide(d.on) : d.on) : null; guard(addPart)(entry, {...f, on}); }}).show();
+}
+
+// Whole creatures
+
+const saveCreature = again => {
+    if (!Project || !cubesOf().length) return say('Open a model first');
+    if (!Modes.edit) Modes.options.edit.select();
+    return save('creature', Project.name || 'creature', () => { restPose(); return {data: {model: Codecs.project.compile({raw: true, bitmaps: true, absolute_paths: false})}, thumb: photograph(cubesOf().filter(c => c.visibility !== false))}; }, again);
+};
+function openCreature(entry) {
+    const model = JSON.parse(typeof entry.data.model === 'string' ? entry.data.model : JSON.stringify(entry.data.model));
+    if (!Project || Outliner.elements.length || Group.all.length || Texture.all.length) newProject(Formats[model.meta.model_format] || Formats.free);
+    Codecs.project.parse(model, ''); Project.name = entry.name.toLowerCase().replace(/[^a-z0-9_]+/g, '_'); Project.save_path = Project.export_path = ''; Project.saved = false; Canvas.updateAll(); Modes.options.edit.select();
+}
+
+// Files, to give entries to others
+
+const exportEntries = entries => { if (!entries.length) return say('You have not saved anything yet'); entries = entries.map(({starter, ...e}) => starter ? {...e, id: guid()} : e); Blockbench.export({type: 'Erethon library', extensions: ['json'], name: entries.length === 1 ? entries[0].name : 'erethon_library', content: JSON.stringify({erethon_library: 1, entries}), savetype: 'text'}); };
+function readEntries(text) {
+    let file; try { file = JSON.parse(text); } catch (e) { file = null; }
+    if (!file || !file.erethon_library || !Array.isArray(file.entries)) throw new Error('This file is no library');
+    const good = {animation: d => d.bones && d.feet && d.size, pose: d => d.bones && d.size, part: d => Array.isArray(d.roots) && d.anchor && d.size && d.materials, creature: d => !!d.model, texture: d => !!cleanTexture(d), material: d => !!cleanMaterial(d)};
+    return file.entries.filter(e => e && typeof e.id === 'string' && KINDS[e.kind] && !e.id.startsWith('starter_') && e.data && good[e.kind](e.data) && !(e.kind === 'material' && MATERIALS[e.id])).map(e => ({id: e.id, kind: e.kind, name: String(e.name || 'Unnamed').slice(0, 80), tag: String(e.tag || '').slice(0, 80), changed: Number(e.changed) || 1,
+        data: e.kind === 'material' ? cleanMaterial(e.data) : e.kind === 'texture' ? {...cleanTexture(e.data), materials: Object.fromEntries(Object.entries(e.data.materials || {}).map(([id, m]) => [id, cleanMaterial(m) && {...cleanMaterial(m), label: String(m.label || 'Own material').slice(0, 80)}]).filter(([id, m]) => m && !MATERIALS[id]))} : e.data, thumb: /^data:image\/(?:png|webp);base64,[\w+/=]*$/.test(e.thumb) ? e.thumb : '', ...e.frames ? {frames: clamp(Math.round(Number(e.frames)) || 1, 1, 60), long: clamp(Number(e.long) || 1, .1, 60)} : {}}));
+}
+async function addEntries(entries) {
+    const known = entries.filter(e => library.some(l => l.id === e.id && l.changed !== e.changed)); let fresh = entries.filter(e => !library.some(l => l.id === e.id));
+    if (known.length && await ask('Import', `${known.length} of these are in your library already, but differ: ${known.slice(0, 8).map(e => e.name).join(', ')}. Replace yours?`, 'Replace')) fresh = fresh.concat(known);
+    if (fresh.length) await keep(fresh); say(`${fresh.length} added or replaced`);
+}
+const importEntries = () => Blockbench.import({type: 'Erethon library', extensions: ['json'], readtype: 'text', multiple: true}, guard(async files => { for (const f of files) await addEntries(readEntries(f.content)); }));
+
+// The panel
+
+const SAVES = {material: ['New Material...', () => dialogMaterial()], texture: ['New Texture...', () => dialogTexture()], animation: ['Save This Animation...', () => saveAnimation(Animation.selected)], pose: ['Save This Pose...', () => savePose()], part: ['Save Selection as Part...', () => savePart()], creature: ['Save This Model...', () => saveCreature()]};
+const again = {animation: e => saveAnimation(Animation.selected, e), pose: savePose, part: savePart, creature: saveCreature};
+function showShelf(kind) { const p = Interface.Panels.erethon_library; if (p && p.inside_vue) { p.inside_vue.kind = kind; p.inside_vue.search = ''; } }
+
+function useEntry(entry, mirror = false) {
+    if (entry.kind === 'animation') return dialogAnimation(entry, mirror);
+    if (entry.kind === 'pose') return addPose(entry, mirror);
+    if (entry.kind === 'part') return dialogPart(entry, mirror);
+    if (entry.kind === 'creature') return openCreature(entry);
+    if (entry.kind === 'texture') return putTexture(entry, Project ? chosen() : []);
+    const cubes = Project ? chosen() : []; if (!cubes.length) return say('Select the cubes for it first');
+    return paint(cubes, 'Change material', c => give(c, {material: entry.id, color: ''})).then(refreshPanels);
+}
+
+function entryMenu(entry, event) {
+    const item = (name, icon, work) => ({name, icon, click: () => guard(work)()});
+    new Menu([item('Use', 'add', () => useEntry(entry)), ...['animation', 'pose', 'part'].includes(entry.kind) ? [item('Use for the other side', 'flip', () => useEntry(entry, true))] : entry.kind === 'texture' ? [item('Use with its material', 'format_paint', () => putTexture(entry, Project ? chosen() : [], true))] : [], '_',
+        ...entry.kind === 'texture' ? [item(entry.starter ? 'Change a copy...' : 'Change...', 'tune', () => dialogTexture(entry))] : entry.kind === 'material' ? [item('Change...', 'tune', () => dialogMaterial(entry))] : [item('Name and tag...', 'edit', async () => { const w = await askName('Name and tag', entry.name, entry); if (w) await keep([{...entry, ...w, changed: Date.now()}]); }), item({animation: 'Replace with this animation...', pose: 'Replace with this pose...', part: 'Replace with the selection...', creature: 'Replace with this model...'}[entry.kind], 'sync', () => again[entry.kind](entry))],
+        item('Export...', 'file_download', () => exportEntries([entry])), ...entry.starter ? [] : ['_', item('Delete...', 'delete', async () => { if (await ask('Delete', `This deletes ${entry.name} from your library for good. Models that use it stay as they are.`, 'Delete')) await forget(entry); })]]).open(event);
+}
+
+function libraryPanel() {
+    const p = new Panel('erethon_library', {name: 'Library', icon: 'inventory_2', condition: {modes: ['edit', 'paint', 'animate']}, growable: true, resizable: true, default_position: {slot: 'left_bar', float_position: [0, 0], float_size: [300, 420], height: 360},
+        component: {
+            data: () => ({entries: [], kind: 'texture', search: '', kinds: KINDS}),
+            computed: {
+                found() { const words = this.search.toLowerCase().split(/\s+/).filter(Boolean); return this.entries.filter(e => e.kind === this.kind && words.every(w => `${e.name} ${e.tag}`.toLowerCase().includes(w))); },
+                saveName() { return SAVES[this.kind][0]; }
+            },
+            methods: {
+                refresh() { this.entries = library.map(({id, kind, name, tag, thumb, frames, long}) => ({id, kind, name, tag, thumb, frames, long})); },
+                entry: id => library.find(e => e.id === id), use(id) { guard(useEntry)(this.entry(id)); }, menu(id, event) { entryMenu(this.entry(id), event); },
+                save() { guard(SAVES[this.kind][1])(); }, load: () => importEntries(), give: () => exportEntries(library.filter(e => !e.starter)),
+                look: e => ({backgroundImage: e.thumb ? `url(${e.thumb})` : 'none', ...e.frames ? {backgroundSize: `${e.frames * 100}% 100%`, animationDuration: `${e.long}s`, animationTimingFunction: `steps(${e.frames}, jump-none)`} : {}})
+            },
+            template: `<div class="erethon_library"><div class="kinds"><button v-for="(n, id) in kinds" :class="{on: kind === id}" @click="kind = id">{{ n }}</button></div>
+                <button class="wide" @click="save">{{ saveName }}</button><input class="dark_bordered" type="text" v-model="search" placeholder="Search names and tags">
+                <div class="shelf"><div v-for="e in found" :key="e.id" @click="use(e.id)" @contextmenu.prevent.stop="menu(e.id, $event)" :title="e.tag ? e.name + ' (' + e.tag + ')' : e.name"><i :class="{moving: e.frames, flat: e.kind === 'material' || e.kind === 'texture'}" :style="look(e)"></i><span>{{ e.name }}</span></div></div>
+                <p v-if="!found.length">{{ search ? 'Nothing found' : 'Nothing saved yet' }}</p><div class="kinds"><button @click="load">Import...</button><button @click="give">Export All...</button></div></div>`
+        }});
+    created.push(p, Blockbench.on('select_mode', ({mode}) => { const v = p.inside_vue; if (!v || !mode) return; const moves = ['animation', 'pose'].includes(v.kind); if (mode.id === 'animate' && !moves) v.kind = 'animation'; if (mode.id === 'edit' && moves) v.kind = 'texture'; }));
+    created.push(Blockbench.addCSS(`.erethon_library{padding:4px 10px;overflow-y:auto;max-height:100%}.erethon_library .kinds{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}.erethon_library .kinds button{flex:1 1 auto;min-width:0;padding:0 7px;height:26px;line-height:24px;font-size:12px}.erethon_library .kinds .on{background:var(--color-accent);color:var(--color-accent_text)}
+        .erethon_library .wide,.erethon_library>input{width:100%;margin-bottom:4px}.erethon_library>p{color:var(--color-subtle_text);text-align:center}.erethon_library .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px}
+        .erethon_library .shelf>div{cursor:pointer;text-align:center;font-size:11px;line-height:13px;padding:3px;overflow-wrap:anywhere}.erethon_library .shelf>div:hover{background:var(--color-button)}.erethon_library i{display:block;aspect-ratio:1;background-color:var(--color-back);background-size:100% 100%;margin-bottom:2px}.erethon_library .flat{image-rendering:pixelated}
+        .erethon_library .moving{background-position-x:44.4%}.erethon_library .shelf>div:hover .moving{animation:erethon_play 1s infinite}@keyframes erethon_play{from{background-position-x:0%}to{background-position-x:100%}}
+        .erethon_material{display:flex;gap:14px}.erethon_material canvas{width:150px;height:150px;image-rendering:pixelated;flex:none}.erethon_material>div{flex:1}.erethon_material label{display:flex;align-items:center;gap:6px;min-height:30px}.erethon_material label>input[type=range],.erethon_material label>input[type=text],.erethon_material select{margin-left:auto;width:210px}
+        .erethon_material label>input[type=checkbox],.erethon_material label>input[type=color],.erethon_material .colours{margin-left:auto}.erethon_material .colours input{width:20px;padding:0}.erethon_material label button{min-width:0;width:26px;padding:0}`));
+    openLibrary().catch(e => { console.error(e); say('The library could not be opened'); });
+}
+
 // -- Menu and panel
 
-const shown = () => Object.entries(MATERIALS).filter(([, m]) => m.group);
+const shown = () => {
+    const own = {}; if (Project) for (const [id, m] of Object.entries(copies())) own[id] = m; library.forEach(e => { if (e.kind === 'material') own[e.id] = {...e.data, label: e.name}; });
+    return [...Object.entries(MATERIALS).filter(([, m]) => m.group), ...Object.entries(own).map(([id, m]) => [id, {...m, group: 'Own'}])];
+};
+const texturesOf = () => Object.fromEntries(library.filter(e => e.kind === 'texture').map(e => [e.id, e.name]));
 const choices = () => Object.fromEntries(shown().map(([id, m]) => [id, m.label]));
 const chosen = () => Cube.selected.filter(c => !isHitbox(c));
 const guard = work => async (...args) => { try { return await work(...args); } catch (e) { console.error(e); Blockbench.showMessageBox({title: 'Erethon Tools', message: String(e.message || e)}); } };
 
 function dialogNew() {
     new Dialog({id: 'erethon_new', title: 'New creature', form: {
-        body: {label: 'Body', type: 'select', options: {human: 'Two legs', beast: 'Four legs'}}, height: {label: 'Height in blocks', type: 'range', value: 2, min: .5, max: 8, step: .1, editable_range_label: true}, tall: {label: 'Slender (0 is Minecraft)', type: 'range', value: 0, min: 0, max: 100, step: 5, editable_range_label: true},
-        build: {label: 'Build', type: 'select', options: {slim: 'Slim', normal: 'Normal', broad: 'Broad'}, value: 'normal'},
+        body: {label: 'Body', type: 'select', options: {human: 'Two legs', beast: 'Four legs', ...Object.fromEntries(library.filter(e => e.kind === 'creature').map(e => [e.id, e.name]))}}, height: {label: 'Height in blocks', type: 'range', value: 2, min: .5, max: 8, step: .1, editable_range_label: true, condition: f => ['human', 'beast'].includes(f.body)}, tall: {label: 'Slender (0 is Minecraft)', type: 'range', value: 0, min: 0, max: 100, step: 5, editable_range_label: true, condition: f => ['human', 'beast'].includes(f.body)},
+        build: {label: 'Build', type: 'select', options: {slim: 'Slim', normal: 'Normal', broad: 'Broad'}, value: 'normal', condition: f => ['human', 'beast'].includes(f.body)},
         weapon: {label: 'Weapon', type: 'select', options: {none: 'None', sword: 'Sword', greatsword: 'Greatsword', axe: 'Axe', spear: 'Spear', staff: 'Staff'}, condition: f => f.body === 'human'},
-        cape: {label: 'Cape', type: 'checkbox', condition: f => f.body === 'human'}, moves: {label: 'Idle and walk', type: 'checkbox', value: true}},
-        onConfirm(f) { this.hide(); guard(newCreature)(f); }}).show();
+        cape: {label: 'Cape', type: 'checkbox', condition: f => f.body === 'human'}, moves: {label: 'Idle and walk', type: 'checkbox', value: true, condition: f => ['human', 'beast'].includes(f.body)}},
+        onConfirm(f) { this.hide(); const own = library.find(e => e.id === f.body); guard(own ? openCreature : newCreature)(own || f); }}).show();
 }
 
 function dialogMove() {
@@ -858,30 +1424,47 @@ function dialogRing() {
 
 function panel() {
     const swatch = ([id, m]) => ({id, label: m.label, look: `linear-gradient(135deg, ${m.colours.at(-1)}, ${m.colours[Math.floor(m.colours.length / 2)]} 45%, ${m.colours[1]})`});
-    const groups = [...new Set(shown().map(([, m]) => m.group))].map(name => ({name, materials: shown().filter(([, m]) => m.group === name).map(swatch)}));
+    const groupsOf = () => { const all = shown(); return [...new Set(all.map(([, m]) => m.group))].map(name => ({name, materials: all.filter(([, m]) => m.group === name).map(swatch)})); };
     const p = new Panel('erethon_materials', {name: 'Materials', icon: 'format_paint', condition: {modes: ['edit', 'paint']}, growable: true, resizable: true, default_position: {slot: 'right_bar', float_position: [0, 0], float_size: [300, 420], height: 420},
         component: {
-            data: () => ({groups, count: 0, on: null, s: {}, detail: 2, options: choices()}),
+            data: () => ({groups: groupsOf(), old: 0, count: 0, on: null, s: {}, detail: 2, options: choices(), light: lightOf(), sides: LIGHTS, textures: texturesOf()}),
             methods: {
-                refresh() { if (!Project) return; const cubes = chosen(); this.count = cubes.length; this.s = {bright: 0, torn: 0, edges: '', trim: 'gold', color: '', ...cubes[0] && settingsOf(cubes[0])}; this.on = cubes[0] ? this.s.material || null : null; this.detail = detail(); },
+                refresh() { this.groups = groupsOf(); this.textures = texturesOf(); this.options = choices(); this.old = outdated().length; if (!Project) return; const cubes = chosen(); this.count = cubes.length; this.s = {bright: 0, torn: 0, texture: null, edges: '', trim: 'gold', color: '', ...cubes[0] && settingsOf(cubes[0])}; this.on = cubes[0] ? this.s.material || null : null; this.detail = detail(); this.light = lightOf(); },
                 pick(id) { if (!this.count) return say('Select the cubes for it first'); this.change({material: id, color: ''}); },
                 change(more) { const cubes = chosen(); if (!cubes.length) return; guard(paint)(cubes, 'Change material', c => { const now = settingsOf(c); if (!now && !more.material) return; give(c, more); }).then(() => this.refresh()); },
+                setTexture(id) { const e = library.find(e => e.id === id); if (e) guard(putTexture)(e, chosen()); else this.change({texture: null}); }, tune(more) { this.change({texture: {...this.s.texture, ...more}}); },
                 edge(e) { const has = this.s.edges || ''; this.change({edges: has.includes(e) ? has.replace(e, '') : has + e, trim: this.s.trim || 'gold'}); },
                 setDetail(value) { Project.erethon_detail = Number(value); Project.saved = false; if (cubesOf().some(settingsOf)) guard(repaint)(); },
+                setLight(more) { this.light = {...lightOf(), ...more}; Project.erethon_light = JSON.stringify(this.light); Project.saved = false; clearTimeout(waiting); if (cubesOf().some(settingsOf)) waiting = setTimeout(guard(async () => { while (painting) await new Promise(r => setTimeout(r, 50)); await repaint(); }), 200); },
                 release() { const cubes = chosen().filter(settingsOf); Undo.initEdit({elements: cubes}); cubes.forEach(c => c.erethon_paint = ''); Undo.finishEdit('Paint by hand'); this.refresh(); say('Its texture stays as it is now'); },
-                all: () => guard(repaint)()
+                all: () => guard(repaint)(), make: () => guard(dialogMaterial)(), update: () => guard(updateMaterials)(outdated()),
+                menu(id, event) {
+                    const entry = library.find(e => e.id === id), copy = copies()[id]; if (entry) return entryMenu(entry, event);
+                    if (copy) new Menu([{name: 'Save to my library', icon: 'inventory_2', click: guard(() => { const {label, changed, ...data} = copy, clean = cleanMaterial(data); return keep([{...newEntry('material', label || 'Own material', '', clean), id, changed: changed || 1, thumb: drawMaterial(document.createElement('canvas'), clean).toDataURL()}]); })}]).open(event);
+                }
             },
             template: `<div class="erethon_materials">
-                <div v-for="g in groups"><p class="panel_toolbar_label">{{ g.name }}</p><div class="erethon_swatches"><div v-for="m in g.materials" :class="{on: on === m.id}" @click="pick(m.id)" :title="m.label"><i :style="{background: m.look}"></i><span>{{ m.label }}</span></div></div></div>
+                <div v-for="g in groups"><p class="panel_toolbar_label">{{ g.name }}</p><div class="erethon_swatches"><div v-for="m in g.materials" :class="{on: on === m.id}" @click="pick(m.id)" @contextmenu.prevent.stop="menu(m.id, $event)" :title="m.label"><i :style="{background: m.look}"></i><span>{{ m.label }}</span></div></div></div>
+                <div class="erethon_more"><button class="wide" @click="make">New material...</button><button v-if="old" class="wide" @click="update">Update {{ old }} changed {{ old === 1 ? 'material' : 'materials' }}</button></div>
                 <div v-if="on" class="erethon_more">
                     <label>Own colour<input type="color" :value="s.color || '#888888'" @change="change({color: $event.target.value})"><button v-if="s.color" @click="change({color: ''})">Reset</button></label>
                     <label>Brightness<input type="range" min="-40" max="40" step="2" :value="s.bright" @change="change({bright: Number($event.target.value)})"></label>
+                    <label>Texture<select :value="s.texture ? textures[s.texture.id] ? s.texture.id : 'other' : ''" @change="setTexture($event.target.value)"><option value="">None</option><option v-if="s.texture && !textures[s.texture.id]" value="other">From this model</option><option v-for="(n, id) in textures" :value="id">{{ n }}</option></select></label>
+                    <template v-if="s.texture"><label>Texture size<input type="range" min="1" max="24" step="0.5" :value="s.texture.size" @change="tune({size: Number($event.target.value)})"></label>
+                    <label>Texture depth<input type="range" min="0" max="200" step="5" :value="s.texture.depth" @change="tune({depth: Number($event.target.value)})"></label>
+                    <label>Second material<select :value="s.texture.second" @change="tune({second: $event.target.value})"><option value="">None</option><option v-for="(n, id) in options" :value="id">{{ n }}</option></select></label>
+                    <label><button @click="tune({turn: s.texture.turn ? 0 : 1})">Turn</button><button @click="tune({seed: 1 + Math.floor(Math.random() * 9000)})">Other variant</button></label></template>
                     <label>Torn edge<input type="range" min="0" max="12" step="1" :value="s.torn" @change="change({torn: Number($event.target.value)})"></label>
                     <label>Trim<button v-for="(n, e) in {t: 'Top', b: 'Bottom', s: 'Sides'}" :class="{on: (s.edges || '').includes(e)}" @click="edge(e)">{{ n }}</button></label>
                     <label v-if="s.edges">Trim material<select :value="s.trim" @change="change({trim: $event.target.value})"><option v-for="(n, id) in options" :value="id">{{ n }}</option></select></label>
                     <button class="wide" @click="release">Paint it by hand from now on</button>
                 </div>
-                <div class="erethon_more"><label>Detail<select :value="detail" @change="setDetail($event.target.value)"><option value="1">Like Minecraft</option><option value="2">Fine</option><option value="4">Very fine</option></select></label><button class="wide" @click="all">Paint everything again</button></div></div>`
+                <div class="erethon_more"><label>Detail<select :value="detail" @change="setDetail($event.target.value)"><option value="1">Like Minecraft</option><option value="2">Fine</option><option value="4">Very fine</option></select></label>
+                    <label>Shadows in corners<input type="range" min="0" max="200" step="10" :value="light.corners" @change="setLight({corners: Number($event.target.value)})"></label>
+                    <label>Light<input type="range" min="0" max="100" step="5" :value="light.light" @change="setLight({light: Number($event.target.value)})"></label>
+                    <label v-if="light.light > 0">Light from<select :value="light.from" @change="setLight({from: $event.target.value})"><option v-for="(l, id) in sides" :value="id">{{ l[0] }}</option></select></label>
+                    <label>Darker at the feet<input type="range" min="0" max="100" step="5" :value="light.ground" @change="setLight({ground: Number($event.target.value)})"></label>
+                    <button class="wide" @click="all">Paint everything again</button></div></div>`
         }});
     created.push(p, Blockbench.on('update_selection select_project finished_edit undo redo', () => p.inside_vue && p.inside_vue.refresh && p.inside_vue.refresh()));
     created.push(Blockbench.addCSS(`.erethon_materials{padding:4px 10px;overflow-y:auto;max-height:100%}.erethon_swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px}
@@ -891,17 +1474,22 @@ function panel() {
 }
 
 Plugin.register('erethon_tools', {
-    title: 'Erethon Tools', author: 'Erethon', icon: 'auto_fix_high', version: '1.0.0', min_version: '5.0.0', variant: 'both', tags: ['Minecraft: Java Edition', 'Animation'],
+    title: 'Erethon Tools', author: 'Erethon', icon: 'auto_fix_high', version: '1.3.0', min_version: '5.0.0', variant: 'both', tags: ['Minecraft: Java Edition', 'Animation'],
     description: 'Materials that paint themselves, skeletons, swinging cloth and a check for Daedalus.',
     onload() {
-        created.push(new Property(Cube, 'string', 'erethon_paint', {default: ''}), new Property(Group, 'string', 'erethon_role', {default: ''}), new Property(Texture, 'boolean', 'erethon_painted', {default: false}), new Property(ModelProject, 'number', 'erethon_detail', {default: 2}));
+        created.push(new Property(Cube, 'string', 'erethon_paint', {default: ''}), new Property(Group, 'string', 'erethon_role', {default: ''}), new Property(Texture, 'boolean', 'erethon_painted', {default: false}), new Property(ModelProject, 'number', 'erethon_detail', {default: 2}), new Property(ModelProject, 'string', 'erethon_materials', {default: ''}), new Property(ModelProject, 'string', 'erethon_light', {default: ''}));
         const has = () => !!Project, action = (id, name, icon, click, condition = has) => { const a = new Action('erethon_' + id, {name, icon, click: guard(click), condition}); created.push(a); return a; };
         const structure = [action('new', 'New Creature...', 'accessibility_new', dialogNew, () => true), action('resize', 'Resize...', 'height', dialogResize), action('ring', 'Ring...', 'trip_origin', dialogRing), '_', action('paint', 'Paint Everything Again', 'format_paint', repaint), '_',
             action('sort', 'Put Loose Cubes into Bones', 'account_tree', () => { const n = Cube.all.filter(c => !isBone(c.parent)).length; if (n) repairAll([{fix: sortLoose}]); say(n ? `Moved ${n} cubes` : 'All cubes are in bones'); }), action('cut', 'Make It Swing...', 'air', dialogCut), action('role', 'Bone Purpose...', 'label', dialogRole), '_',
-            action('move', 'Add Animation...', 'directions_run', dialogMove), action('finish', 'Finish Animation...', 'auto_fix_high', dialogFinish), '_', action('check', 'Check for the Game...', 'task_alt', checkDialog)];
-        created.push(new BarMenu('erethon', structure, {name: 'Erethon'})); MenuBar.update(); panel();
+            action('move', 'Add Animation...', 'directions_run', dialogMove), action('finish', 'Finish Animation...', 'auto_fix_high', dialogFinish), '_',
+            action('save_part', 'Save Selection as Part...', 'inventory_2', () => savePart()), action('save_animation', 'Save Animation to Library...', 'inventory_2', () => saveAnimation(Animation.selected)), action('save_pose', 'Save Pose to Library...', 'inventory_2', () => savePose()), action('save_creature', 'Save Model to Library...', 'inventory_2', () => saveCreature()), '_', action('check', 'Check for the Game...', 'task_alt', checkDialog)];
+        created.push(new BarMenu('erethon', structure, {name: 'Erethon'})); MenuBar.update(); panel(); libraryPanel();
+        const find = id => structure.find(a => a.id === 'erethon_' + id), menus = [[Group.prototype.menu, find('save_part')], [Cube.prototype.menu, find('save_part')], [Animation.prototype.menu, find('save_animation')]];
+        menus.forEach(([menu, a]) => menu.addAction(a)); created.unshift({delete: () => menus.forEach(([menu, a]) => menu.removeAction(a))});
         // Scripts and the console can use the same tools.
-        window.ErethonTools = {MATERIALS, paint, repaint, newCreature, resize, addMove, swing, moveLegs, findProblems, repairAll, cutIntoChain, ring, sortLoose, give, settingsOf, legs, chains};
+        Codecs.project.on('compile', writeGlow); created.push({delete: () => Codecs.project.removeListener('compile', writeGlow)});
+        window.ErethonTools = {MATERIALS, paint, repaint, newCreature, resize, addMove, swing, moveLegs, findProblems, repairAll, cutIntoChain, ring, sortLoose, give, settingsOf, legs, chains,
+            library: {all: () => library, keep, forget, newEntry, animationData, addAnimation, poseData, addPose, partData, addPart, openCreature, putTexture, readEntries, addEntries, photograph, findBone, otherSide}};
     },
     onunload() { created.splice(0).forEach(x => x.delete && x.delete()); delete MenuBar.menus.erethon; MenuBar.update(); delete window.ErethonTools; }
 });

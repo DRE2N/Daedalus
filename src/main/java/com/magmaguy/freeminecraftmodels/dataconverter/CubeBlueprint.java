@@ -33,6 +33,10 @@ public class CubeBlueprint {
         cubeJSON.remove("box_uv");
         cubeJSON.remove("render_order");
         cubeJSON.remove("allow_mirror_modeling");
+        cubeJSON.remove("erethon_paint");
+        //Minecraft only takes whole numbers from 0 to 15, and refuses the entire model otherwise
+        int glow = cubeJSON.remove("light_emission") instanceof Number number ? Math.clamp(number.intValue(), 0, 15) : 0;
+        if (glow > 0) cubeJSON.put("light_emission", glow);
         //process face textures
         processFace(parsedTextures, (Map<String, Object>) cubeJSON.get("faces"), "north", modelName);
         processFace(parsedTextures, (Map<String, Object>) cubeJSON.get("faces"), "east", modelName);
