@@ -14,6 +14,7 @@ import com.magmaguy.freeminecraftmodels.customentity.core.components.Interaction
 import com.magmaguy.freeminecraftmodels.dataconverter.FileModelConverter;
 import com.magmaguy.freeminecraftmodels.listeners.EntityTeleportEvent;
 import com.magmaguy.freeminecraftmodels.props.AnimatedProps;
+import com.magmaguy.freeminecraftmodels.props.BlockProps;
 import com.magmaguy.freeminecraftmodels.props.PropCommand;
 import com.magmaguy.freeminecraftmodels.props.PropEditor;
 import com.magmaguy.freeminecraftmodels.utils.DataMappings;
@@ -76,6 +77,7 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
         Bukkit.getPluginManager().registerEvents(propEditor, this);
         Bukkit.getScheduler().runTaskTimer(this, propEditor, 1, 1);
         Bukkit.getPluginManager().registerEvents(new AnimatedProps(), this);
+        Bukkit.getPluginManager().registerEvents(new BlockProps(), this);
         // Generate Data Mappings, needs a Level to work with
         CraftWorld craftWorld = (CraftWorld) Bukkit.getWorlds().get(0);
         DataMappings.generateMappings(craftWorld.getHandle());
@@ -95,6 +97,7 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
     public void onDisable() {
         mounts.shutdown();
         propEditor.shutdown();
+        BlockProps.shutdown();
         FileModelConverter.shutdown();
         ModeledEntity.shutdown();
         ModeledEntitiesClock.shutdown();

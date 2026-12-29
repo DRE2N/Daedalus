@@ -19,6 +19,9 @@ import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
+import java.util.UUID;
+import java.util.function.Consumer;
+
 /**
  * A model that stands in the world as decoration. It is an ordinary item display which the world saves, so nothing has to
  * run for it, and it moves with the ground when the map is updated.
@@ -28,6 +31,9 @@ final class Prop {
     static final float MIN_SCALE = 0.05f, MAX_SCALE = 20;
 
     private static final NamespacedKey MODEL = new NamespacedKey("daedalus", "prop_model");
+    /** The model is not one of Blockbench, but built of blocks. */
+    private static final NamespacedKey BLOCKS = new NamespacedKey("daedalus", "prop_blocks");
+    private static final NamespacedKey VIEWER = new NamespacedKey("daedalus", "prop_viewer");
     private static final NamespacedKey ANIMATION = new NamespacedKey("daedalus", "prop_animation");
     /** How far up to look for a block with light, if the prop stands in the ground. */
     private static final int LIGHT_SEARCH = 8;
@@ -35,6 +41,7 @@ final class Prop {
 
     final ItemDisplay display;
     final String model;
+    final boolean blocks;
     final Vector position;
     final Quaternionf rotation;
     float scale;
@@ -42,6 +49,7 @@ final class Prop {
     private Prop(ItemDisplay display, String model) {
         this.display = display;
         this.model = model;
+        this.blocks = isBlocks(display);
         Location location = display.getLocation();
         Transformation transformation = display.getTransformation();
         // Something else, like WorldEdit, may have turned the display itself.
@@ -51,18 +59,43 @@ final class Prop {
         scale = transformation.getScale().x;
     }
 
-    static Prop spawn(PropModel model, Location location, Quaternionf rotation, float scale) {
+    static Prop spawn(String model, boolean blocks, Location location, Quaternionf rotation, float scale, Consumer<ItemDisplay> setup) {
         Location upright = location.clone();
         upright.setYaw(0);
         upright.setPitch(0);
         Prop prop = new Prop(location.getWorld().spawn(upright, ItemDisplay.class, display -> {
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            display.getPersistentDataContainer().set(MODEL, PersistentDataType.STRING, model.id());
-        }), model.id());
+            display.getPersistentDataContainer().set(MODEL, PersistentDataType.STRING, model);
+            if (blocks) display.getPersistentDataContainer().set(BLOCKS, PersistentDataType.BYTE, (byte) 1);
+            setup.accept(display);
+        }), model);
         prop.rotation.set(rotation);
         prop.scale = scale;
         prop.update();
         return prop;
+    }
+
+    static boolean isBlocks(ItemDisplay display) {
+        return display.getPersistentDataContainer().has(BLOCKS);
+    }
+
+    static void showOnlyTo(ItemDisplay display, UUID viewer) {
+        display.setVisibleByDefault(false);
+        display.getPersistentDataContainer().set(VIEWER, PersistentDataType.STRING, viewer.toString());
+    }
+
+    /** The only one who sees it, or null for everybody. */
+    @Nullable UUID viewer() {
+        String viewer = display.getPersistentDataContainer().get(VIEWER, PersistentDataType.STRING);
+        return viewer == null ? null : UUID.fromString(viewer);
+    }
+
+    /** Marks it for whoever edits it, and lets it glide between two steps. */
+    void setEdited(boolean edited) {
+        display.setGlowing(edited);
+        display.setInterpolationDuration(edited ? 2 : 0);
+        display.setTeleportDuration(edited ? 2 : 0);
+        if (blocks) BlockProps.show(this);
     }
 
     /** The animation it plays, or null if it stands still. */
@@ -98,7 +131,8 @@ final class Prop {
         double distance = Double.POSITIVE_INFINITY;
         for (Entity entity : player.getWorld().getNearbyEntities(eye, SELECT_DISTANCE, SELECT_DISTANCE, SELECT_DISTANCE, ItemDisplay.class::isInstance)) {
             Prop prop = of(entity);
-            if (prop == null) continue;
+            // Content shows the others for a while and takes them away by itself.
+            if (prop == null || !entity.isPersistent()) continue;
             double hit = prop.hit(eye.toVector(), direction);
             // Not looking at it only counts if it is close, and less than any that is looked at.
             if (Double.isNaN(hit)) {
@@ -129,7 +163,12 @@ final class Prop {
 
     /** The lowest or highest corner. The display already turns items around, so the model does not look north but south. */
     private Vector3f corner(boolean highest) {
-        PropModel shape = PropModel.get(model);
+        PropBlocks.Shape built = blocks ? Props.blocks(model) : null;
+        if (built != null) {
+            float half = (float) built.width() / 2;
+            return highest ? new Vector3f(half, (float) built.height(), half) : new Vector3f(-half, 0, -half);
+        }
+        PropModel shape = blocks ? null : PropModel.get(model);
         if (shape == null) return highest ? new Vector3f(0.5f, 0.5f, 0.5f) : new Vector3f(-0.5f, -0.5f, -0.5f);
         Vector3fc min = shape.min(), max = shape.max();
         return highest ? new Vector3f(-min.x(), max.y(), -min.z()) : new Vector3f(-max.x(), min.y(), -max.z());
@@ -164,6 +203,7 @@ final class Prop {
         display.setDisplayWidth(fits ? side * 2.5f : 0);
         display.setDisplayHeight(fits ? top * 1.25f + 0.25f : 0);
         display.setViewRange(Math.clamp(Math.max(side * 2, top - bottom) / 3, 1f, 2f));
-        AnimatedProps.show(this);
+        if (blocks) BlockProps.show(this);
+        else AnimatedProps.show(this);
     }
 }

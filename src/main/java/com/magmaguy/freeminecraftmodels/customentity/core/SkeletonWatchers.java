@@ -115,6 +115,7 @@ public class SkeletonWatchers implements Listener {
         double maxViewDistanceSquared = Math.pow(skeleton.getModeledEntity().getViewDistance(), 2);
 
         for (Player player : skeleton.getCurrentLocation().getWorld().getPlayers()) {
+            if (!skeleton.getModeledEntity().isShownTo(player)) continue;
             double distance = player.getLocation().distanceSquared(skeleton.getCurrentLocation());
 
             if (distance < sightCheckDistanceMin ||

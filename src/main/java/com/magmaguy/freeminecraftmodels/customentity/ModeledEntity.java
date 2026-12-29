@@ -202,6 +202,11 @@ public class ModeledEntity {
         return rotation;
     }
 
+    /** Whether a player may see it at all. Asked by the threads of the clock. */
+    public boolean isShownTo(Player player) {
+        return true;
+    }
+
     /** How far away players can see it, in blocks. */
     public int getViewDistance() {
         return DefaultConfig.maxModelViewDistance;

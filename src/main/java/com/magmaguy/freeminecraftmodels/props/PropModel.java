@@ -49,6 +49,11 @@ public record PropModel(String id, Vector3fc min, Vector3fc max, List<String> an
         return models.keySet();
     }
 
+    /** What it does while nothing happens, or null if it has no animations. */
+    public @Nullable String usualAnimation() {
+        return animations.stream().filter("idle"::equalsIgnoreCase).findFirst().orElse(animations.isEmpty() ? null : animations.getFirst());
+    }
+
     static NamespacedKey itemKey(String id) {
         return new NamespacedKey("erethon", "prop/" + id);
     }

@@ -77,23 +77,31 @@ public final class PropEditor implements Listener, Runnable {
     private final Map<UUID, Integer> justFinished = new HashMap<>();
 
     void place(Player player, PropModel model, @Nullable String animation) {
-        finish(player);
-        // The front looks at whoever places it.
-        double yaw = Math.round((player.getYaw() + 180) / 15) * 15;
-        Prop prop = Prop.spawn(model, target(player), new Quaternionf().rotationY((float) Math.toRadians(-yaw)), 1);
+        Prop prop = placed(player, model.id(), false);
         if (animation != null) prop.animate(animation);
         start(player, prop, true, Tool.CARRY);
         model.problems().forEach(problem -> PropCommand.tell(player, problem, NamedTextColor.RED));
     }
 
+    /** Something built of blocks. */
+    void place(Player player, String blocks) {
+        start(player, placed(player, blocks, true), true, Tool.CARRY);
+    }
+
+    private Prop placed(Player player, String model, boolean blocks) {
+        finish(player);
+        // The front looks at whoever places it.
+        double yaw = Math.round((player.getYaw() + 180) / 15) * 15;
+        return Prop.spawn(model, blocks, target(player), new Quaternionf().rotationY((float) Math.toRadians(-yaw)), 1, display -> { });
+    }
+
     void copy(Player player, Prop original) {
         finish(player);
-        PropModel model = PropModel.get(original.model);
-        if (model == null) {
-            PropCommand.tell(player, "The model " + original.model + " does not exist anymore.", NamedTextColor.RED);
+        if (original.blocks ? Props.blocks(original.model) == null : PropModel.get(original.model) == null) {
+            PropCommand.tell(player, original.model + " does not exist anymore.", NamedTextColor.RED);
             return;
         }
-        Prop prop = Prop.spawn(model, target(player), original.rotation, original.scale);
+        Prop prop = Prop.spawn(original.model, original.blocks, target(player), original.rotation, original.scale, display -> { });
         if (original.animation() != null) prop.animate(original.animation());
         start(player, prop, true, Tool.CARRY);
     }
@@ -106,9 +114,7 @@ public final class PropEditor implements Listener, Runnable {
     private void start(Player player, Prop prop, boolean isNew, Tool tool) {
         Session session = new Session(player, prop, isNew);
         sessions.put(player.getUniqueId(), session);
-        prop.display.setGlowing(true);
-        prop.display.setInterpolationDuration(2);
-        prop.display.setTeleportDuration(2);
+        prop.setEdited(true);
         session.use(tool);
     }
 
@@ -313,9 +319,7 @@ public final class PropEditor implements Listener, Runnable {
             player.getInventory().setHeldItemSlot(slot);
             player.sendActionBar(Component.empty());
             if (!prop.display.isValid()) return;
-            prop.display.setGlowing(false);
-            prop.display.setInterpolationDuration(0);
-            prop.display.setTeleportDuration(0);
+            prop.setEdited(false);
         }
 
         private void tick() {

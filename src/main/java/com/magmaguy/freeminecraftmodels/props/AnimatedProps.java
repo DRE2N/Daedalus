@@ -7,9 +7,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
@@ -34,9 +36,9 @@ public final class AnimatedProps implements Listener {
 
     private static void load(ItemDisplay display) {
         Prop prop = Prop.of(display);
-        if (prop == null) return;
+        if (prop == null || prop.blocks) return;
         // Left over if the server stopped without warning while somebody edited it.
-        if (display.isGlowing()) display.setGlowing(false);
+        if (display.isGlowing() && display.isPersistent()) display.setGlowing(false);
         if (prop.animation() != null) show(prop);
     }
 
@@ -61,7 +63,7 @@ public final class AnimatedProps implements Listener {
             return;
         }
         prop.showItem(false);
-        Animated started = new Animated(prop.model, animation, location);
+        Animated started = new Animated(prop.model, animation, location, prop.viewer());
         started.place(location, prop);
         started.spawn();
         started.getAnimationComponent().getAnimationManager().loop(animation);
@@ -87,10 +89,12 @@ public final class AnimatedProps implements Listener {
 
         private static final int VIEW_DISTANCE = 96;
         private final String animation;
+        private final @Nullable UUID viewer;
 
-        private Animated(String model, String animation, Location location) {
+        private Animated(String model, String animation, Location location, @Nullable UUID viewer) {
             super(model, location);
             this.animation = animation;
+            this.viewer = viewer;
             setIntangible(true);
         }
 
@@ -103,6 +107,11 @@ public final class AnimatedProps implements Listener {
         @Override
         public void spawn() {
             spawn(getSpawnLocation());
+        }
+
+        @Override
+        public boolean isShownTo(Player player) {
+            return viewer == null || viewer.equals(player.getUniqueId());
         }
 
         @Override
