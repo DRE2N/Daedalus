@@ -1,6 +1,8 @@
 package com.magmaguy.freeminecraftmodels.utils;
 
+import org.joml.Matrix3f;
 import org.joml.Matrix4d;
+import org.joml.Quaternionfc;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
@@ -66,6 +68,15 @@ public class TransformationMatrix {
         replacementMatrix.rotateLocalZ(z);
         replacementMatrix.rotateLocalY(y);
         replacementMatrix.rotateLocalX(x);
+    }
+
+    public void rotate(Quaternionfc rotation) {
+        Matrix3f values = new Matrix3f().rotation(rotation);
+        TransformationMatrix rotationMatrix = new TransformationMatrix();
+        for (int row = 0; row < 3; row++) {
+            for (int column = 0; column < 3; column++) rotationMatrix.matrix[row][column] = values.get(column, row);
+        }
+        multiplyWith(rotationMatrix);
     }
 
     public void rotateAnimation(double x, double y, double z) {

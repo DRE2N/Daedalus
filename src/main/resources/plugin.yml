@@ -7,3 +7,14 @@ commands:
         description: Daedalus plugin command
         usage: /daedalus spawn <model> <amount>
         permission: daedalus.command
+    prop:
+        description: Places models as decoration
+        usage: /prop
+        permission: daedalus.prop
+permissions:
+    daedalus.command:
+        default: op
+        children:
+            daedalus.prop: true
+    daedalus.prop:
+        default: op

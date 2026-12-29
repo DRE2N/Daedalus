@@ -112,7 +112,7 @@ public class SkeletonWatchers implements Listener {
         toRemove.clear();
 
         double sightCheckDistanceMin = Math.pow(MIN_VIEW_DISTANCE, 2);
-        double maxViewDistanceSquared = Math.pow(DefaultConfig.maxModelViewDistance, 2);
+        double maxViewDistanceSquared = Math.pow(skeleton.getModeledEntity().getViewDistance(), 2);
 
         for (Player player : skeleton.getCurrentLocation().getWorld().getPlayers()) {
             double distance = player.getLocation().distanceSquared(skeleton.getCurrentLocation());
@@ -144,7 +144,7 @@ public class SkeletonWatchers implements Listener {
      */
     private boolean isModelInSight(Player player) {
         // Quick sanity checks
-        if (skeleton.getModeledEntity() == null) return true;
+        if (skeleton.getModeledEntity() == null || !skeleton.getModeledEntity().isHiddenByBlocks()) return true;
 
         // Get the entity's hitbox
         OrientedBoundingBox hitbox = skeleton.getModeledEntity().getHitboxComponent().getObbHitbox();

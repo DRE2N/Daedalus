@@ -41,6 +41,7 @@ public class BoneBlueprint {
     private Vector3f blueprintModelPivot;
     private Vector3f blueprintOriginalBoneRotation = new Vector3f();
     private boolean isHead = false;
+    private boolean tooLarge = false;
     /**
      * This is a bit of a cursed solution, but there's not that many ways around it.
      * The purpose of this bone is to create a parallel bone for meta bones without interfering with the structural bones.
@@ -151,9 +152,9 @@ public class BoneBlueprint {
         float ySize = Math.abs(highestY - lowestY);
         float zSize = Math.abs(highestZ - lowestZ);
 
-        //If the bone exceeds (16+32)*4 in size (remember, this is scaled) then it is too large to be rendered
-        //This is because the lowest value is -16, the highest is +32 and the model is scaled up by 4x
-        if (xSize > 48 * MODEL_SCALE || ySize > 48 * MODEL_SCALE || zSize > 48 * MODEL_SCALE) {
+        //The coordinates in a resource pack go from -16 to +32, and the client refuses models beyond that
+        tooLarge = xSize > 48 || ySize > 48 || zSize > 48;
+        if (tooLarge) {
             Daedalus.log("Model " + originalModelName + " has a boneBlueprint or set of cubes which exceeds the maximum size! Either make the cubes smaller, less far apart or split them up into multiple bones!");
         }
 
@@ -328,6 +329,15 @@ public class BoneBlueprint {
 
     public File getFile() {
         return file;
+    }
+
+    public List<CubeBlueprint> getCubes() {
+        return cubeBlueprintChildren;
+    }
+
+    /** Whether the client refuses to show this bone, because it is larger than 7.5 blocks. */
+    public boolean isTooLarge() {
+        return tooLarge;
     }
 
     public CharSequence getCubeBlueprintChildren() {

@@ -11,6 +11,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.EulerAngle;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 
 public class BoneTransforms {
@@ -51,7 +52,7 @@ public class BoneTransforms {
             if (bone.getSkeleton().isMounted()) {
                 TransformationMatrix.multiplyMatrices(parent.getBoneTransforms().globalMatrixNoYaw, getLocalMatrixNoYaw(), globalMatrixNoYaw);
             }
-            if (bone.getBoneBlueprint().isHead()) {
+            if (bone.getBoneBlueprint().isHead() && bone.getSkeleton().getModeledEntity().getRotation() == null) {
                 double[] inheritedScale = globalMatrix.getScale();
 
                 globalMatrix.resetRotation();
@@ -213,6 +214,12 @@ public class BoneTransforms {
     private void rotateByEntityYaw() {
         //rotate by yaw amount
         if (parent == null) {
+            Quaternionfc rotation = bone.getSkeleton().getModeledEntity().getRotation();
+            if (rotation != null) {
+                localMatrix.rotate(rotation);
+                localMatrix.rotateY(Math.PI);
+                return;
+            }
             localMatrix.rotateLocal(0, (float) -Math.toRadians(bone.getSkeleton().getCurrentLocation().getYaw() + 180), 0);
             if (bone.getSkeleton().getModeledEntity().isUpsideDown()) localMatrix.rotateLocal(0, 0, Math.PI);
         }

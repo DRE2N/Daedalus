@@ -127,6 +127,16 @@ public class AnimationManager {
     }
 
 
+    /** Plays only this animation from now on, without what usually belongs to names such as "walk" or "death". */
+    public synchronized boolean loop(String name) {
+        Animation animation = animations.getAnimations().get(name);
+        if (animation == null) return false;
+        nextQueued = null;
+        current = new CustomAnimationState(modeledEntity, animation, true, AnimationStateType.IDLE);
+        current.enter();
+        return true;
+    }
+
     public synchronized void stop() {
         transitionTo(states.get(AnimationStateType.IDLE));
     }

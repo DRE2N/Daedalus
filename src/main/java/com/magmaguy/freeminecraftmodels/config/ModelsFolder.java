@@ -5,6 +5,7 @@ import com.magmaguy.freeminecraftmodels.Daedalus;
 import com.magmaguy.freeminecraftmodels.MetadataHandler;
 import com.magmaguy.freeminecraftmodels.dataconverter.BoneBlueprint;
 import com.magmaguy.freeminecraftmodels.dataconverter.FileModelConverter;
+import com.magmaguy.freeminecraftmodels.props.PropModel;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
@@ -91,6 +92,8 @@ public class ModelsFolder {
             String modelName = model.getID();
             mappedModels.computeIfAbsent(modelName, k -> new ArrayList<>()).add(model);
         }
+
+        PropModel.generate(FileModelConverter.getConvertedFileModels().values(), itemModelsFolder.toPath());
 
         for (Map.Entry<String, List<FileModelConverter>> entry : mappedModels.entrySet()) {
             String modelName = entry.getKey();

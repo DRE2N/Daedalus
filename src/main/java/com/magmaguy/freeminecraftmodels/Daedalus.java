@@ -13,6 +13,9 @@ import com.magmaguy.freeminecraftmodels.customentity.core.OBBHitDetection;
 import com.magmaguy.freeminecraftmodels.customentity.core.components.InteractionComponent;
 import com.magmaguy.freeminecraftmodels.dataconverter.FileModelConverter;
 import com.magmaguy.freeminecraftmodels.listeners.EntityTeleportEvent;
+import com.magmaguy.freeminecraftmodels.props.AnimatedProps;
+import com.magmaguy.freeminecraftmodels.props.PropCommand;
+import com.magmaguy.freeminecraftmodels.props.PropEditor;
 import com.magmaguy.freeminecraftmodels.utils.DataMappings;
 import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.bedrock.plugin.EPlugin;
@@ -45,6 +48,7 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
     }
 
     private final MountRenderer mounts = new MountRenderer();
+    private final PropEditor propEditor = new PropEditor();
 
     @Override
     public void onEnable() {
@@ -68,14 +72,29 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
         PropEntity.onStartup();
         OBBHitDetection.startProjectileDetection();
         getCommand("daedalus").setExecutor(this);
+        getCommand("prop").setExecutor(new PropCommand(propEditor));
+        Bukkit.getPluginManager().registerEvents(propEditor, this);
+        Bukkit.getScheduler().runTaskTimer(this, propEditor, 1, 1);
+        Bukkit.getPluginManager().registerEvents(new AnimatedProps(), this);
         // Generate Data Mappings, needs a Level to work with
         CraftWorld craftWorld = (CraftWorld) Bukkit.getWorlds().get(0);
         DataMappings.generateMappings(craftWorld.getHandle());
+        AnimatedProps.restart();
+    }
+
+    /** Reads all models again and writes the resource pack. Players only see the changes once they have the new pack. */
+    public void reloadModels() {
+        OutputFolder.initializeConfig();
+        FileModelConverter.shutdown();
+        ModelsFolder.initializeConfig();
+        OutputFolder.zipResourcePack();
+        AnimatedProps.restart();
     }
 
     @Override
     public void onDisable() {
         mounts.shutdown();
+        propEditor.shutdown();
         FileModelConverter.shutdown();
         ModeledEntity.shutdown();
         ModeledEntitiesClock.shutdown();
@@ -199,9 +218,7 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
         }
         if (args[0].equalsIgnoreCase("reload")) {
             DefaultConfig.initializeConfig();
-            OutputFolder.initializeConfig();
-            ModelsFolder.initializeConfig();
-            OutputFolder.zipResourcePack();
+            reloadModels();
             MessageUtil.sendMessage(player, "Configuration files reloaded.");
             return true;
         }

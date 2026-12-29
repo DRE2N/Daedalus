@@ -2,6 +2,7 @@ package com.magmaguy.freeminecraftmodels.customentity;
 
 import com.magmaguy.freeminecraftmodels.Daedalus;
 import com.magmaguy.freeminecraftmodels.MetadataHandler;
+import com.magmaguy.freeminecraftmodels.config.DefaultConfig;
 import com.magmaguy.freeminecraftmodels.customentity.core.Bone;
 import com.magmaguy.freeminecraftmodels.customentity.core.RegisterModelEntity;
 import com.magmaguy.freeminecraftmodels.customentity.core.Skeleton;
@@ -18,6 +19,8 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.*;
 import org.bukkit.persistence.PersistentDataType;
+import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -50,6 +53,7 @@ public class ModeledEntity {
     private volatile boolean tickedByOwner = false;
     private volatile boolean intangible = false;
     private volatile boolean upsideDown = false;
+    private volatile Quaternionfc rotation = null;
     // Collision detection properties
 
     protected Entity underlyingEntity = null;
@@ -186,6 +190,26 @@ public class ModeledEntity {
 
     public boolean isUpsideDown() {
         return upsideDown;
+    }
+
+    /** Turns the whole model freely, in place of the yaw of its location. */
+    public void setRotation(Quaternionfc rotation) {
+        this.rotation = new Quaternionf(rotation);
+    }
+
+    /** The rotation set for the whole model, or null if it follows the yaw of its location. */
+    public Quaternionfc getRotation() {
+        return rotation;
+    }
+
+    /** How far away players can see it, in blocks. */
+    public int getViewDistance() {
+        return DefaultConfig.maxModelViewDistance;
+    }
+
+    /** Whether players only get to see it while no blocks are in between. */
+    public boolean isHiddenByBlocks() {
+        return true;
     }
 
     /** Removes the model and leaves the entity it belongs to alone. */

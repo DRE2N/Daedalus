@@ -31,6 +31,7 @@ public class FileModelConverter {
     private SkeletonBlueprint skeletonBlueprint;
     private AnimationsBlueprint animationsBlueprint = null;
     private String ID;
+    private boolean blockFormat;
 
     /**
      * In this instance, the file is the raw bbmodel file which is actually in a JSON format
@@ -98,6 +99,7 @@ public class FileModelConverter {
         }
 
         ID = modelName;
+        blockFormat = map.get("meta") instanceof Map<?, ?> meta && "java_block".equals(meta.get("model_format"));
         skeletonBlueprint = new SkeletonBlueprint(parsedTextures, outlinerValues, values, generateFileTextures(parsedTextures), modelName, null);//todo: pass path
 
         List animationList = (ArrayList) map.get("animations");
@@ -149,6 +151,11 @@ public class FileModelConverter {
 
     public AnimationsBlueprint getAnimationsBlueprint() {
         return animationsBlueprint;
+    }
+
+    /** Whether this is a "Java Block/Item" model, where the middle of the block is at 8, 8 instead of 0, 0. */
+    public boolean isBlockFormat() {
+        return blockFormat;
     }
 
     public String getID() {
