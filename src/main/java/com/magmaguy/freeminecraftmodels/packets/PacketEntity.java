@@ -223,14 +223,28 @@ public class PacketEntity {
     }
 
     protected synchronized void setTransformation(Transformation transformation) {
-        synchedEntityData.set(DataAccessors.display_translationData, transformation.translation());
-        synchedEntityData.set(DataAccessors.display_leftRotationData, transformation.leftRotation());
-        synchedEntityData.set(DataAccessors.display_rightRotationData, transformation.rightRotation());
-        synchedEntityData.set(DataAccessors.display_scaleData, transformation.scale());
-        if (!synchedEntityData.isDirty()) return;
-        // The client only glides to the new rotation if it is told each time when to begin.
-        synchedEntityData.set(DataAccessors.display_interpolationDelta, 0, true);
+        if (!isSame(getTransformation(), transformation)) {
+            synchedEntityData.set(DataAccessors.display_translationData, transformation.translation());
+            synchedEntityData.set(DataAccessors.display_leftRotationData, transformation.leftRotation());
+            synchedEntityData.set(DataAccessors.display_rightRotationData, transformation.rightRotation());
+            synchedEntityData.set(DataAccessors.display_scaleData, transformation.scale());
+            // The client only glides to the new rotation if it is told each time when to begin.
+            synchedEntityData.set(DataAccessors.display_interpolationDelta, 0, true);
+        }
         sendChangedData();
+    }
+
+    /** Whether nobody can see a difference. Compared with what was sent last, so small steps still add up. */
+    static boolean isSame(Transformation sent, Transformation next) {
+        return sent.translation().equals(next.translation(), (float) STILL) && sent.scale().equals(next.scale(), (float) STILL)
+                && isSame(sent.leftRotation(), next.leftRotation()) && isSame(sent.rightRotation(), next.rightRotation());
+    }
+
+    private static boolean isSame(Quaternionfc sent, Quaternionfc next) {
+        // The same rotation can be written with all signs turned around
+        float sign = sent.dot(next) < 0 ? -1 : 1;
+        return Math.abs(sent.x() - sign * next.x()) < STILL && Math.abs(sent.y() - sign * next.y()) < STILL
+                && Math.abs(sent.z() - sign * next.z()) < STILL && Math.abs(sent.w() - sign * next.w()) < STILL;
     }
 
     public void setScale(float scale) {

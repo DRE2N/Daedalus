@@ -52,6 +52,26 @@ public class Skeleton {
        return modeledEntity.getLocation();
     }
 
+    private static final double STILL = 1.0E-4;
+    private double lastX = Double.NaN;
+    private double lastY = Double.NaN;
+    private double lastZ = Double.NaN;
+    private boolean moved = false;
+
+    /** Whether the whole model is somewhere else than in the last pass, not only parts of it. */
+    boolean hasMoved() {
+        return moved;
+    }
+
+    private void checkMovement() {
+        Location location = getCurrentLocation();
+        moved = !(Math.abs(location.getX() - lastX) < STILL && Math.abs(location.getY() - lastY) < STILL && Math.abs(location.getZ() - lastZ) < STILL);
+        if (!moved) return;
+        lastX = location.getX();
+        lastY = location.getY();
+        lastZ = location.getZ();
+    }
+
     public void generateDisplays() {
         rootBone.generateDisplay();
         boneMap.values().forEach(bone -> {
@@ -139,6 +159,7 @@ public class Skeleton {
         }
 
         if (getSkeletonWatchers().hasObservers()) {
+            checkMovement();
             rootBone.transform();
         }
     }

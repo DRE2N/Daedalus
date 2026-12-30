@@ -183,7 +183,7 @@ public class Bone {
             boneTransforms.getPacketArmorStandEntity().teleport(boneTransforms.getArmorStandTargetLocation());
         }
         if (boneTransforms.getPacketDisplayEntity() != null) {
-            boneTransforms.getPacketDisplayEntity().teleport(boneTransforms.getDisplayEntityTargetLocation());
+            boneTransforms.placeDisplay();
         }
     }
 

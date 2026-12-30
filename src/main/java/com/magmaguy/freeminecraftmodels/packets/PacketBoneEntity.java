@@ -1,5 +1,6 @@
 package com.magmaguy.freeminecraftmodels.packets;
 
+import com.magmaguy.freeminecraftmodels.customentity.core.BonePlacement;
 import com.magmaguy.freeminecraftmodels.utils.DataAccessors;
 import com.mojang.math.Transformation;
 import net.minecraft.core.component.DataComponents;
@@ -28,8 +29,9 @@ public class PacketBoneEntity extends PacketEntity {
         synchedEntityData.set(DataAccessors.display_interpolationDelta, 0);
         synchedEntityData.set(DataAccessors.display_posRotInterpolationData, 1);
         synchedEntityData.set(DataAccessors.display_viewRangeData, 32f); // TODO: Configurable view range
-        synchedEntityData.set(DataAccessors.display_widthData, 1f); // TODO: Configurable width
-        synchedEntityData.set(DataAccessors.display_heightData, 1f); // TODO: Configurable height
+        // One block, and as much more as the bone can be away from its display
+        synchedEntityData.set(DataAccessors.display_widthData, (float) (1 + 2 * BonePlacement.REACH)); // TODO: Configurable width
+        synchedEntityData.set(DataAccessors.display_heightData, (float) (1 + BonePlacement.REACH)); // TODO: Configurable height
 
         item = new ItemStack(Items.LEATHER_HORSE_ARMOR);
         item.set(DataComponents.ITEM_MODEL, Identifier.parse(modelID));

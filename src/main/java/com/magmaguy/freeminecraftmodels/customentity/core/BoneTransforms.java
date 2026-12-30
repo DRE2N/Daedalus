@@ -23,6 +23,7 @@ public class BoneTransforms {
     private final TransformationMatrix localMatrix = new TransformationMatrix();
     private final TransformationMatrix globalMatrix = new TransformationMatrix();
     private final TransformationMatrix globalMatrixNoYaw = new TransformationMatrix(); // For mounted entities
+    private final BonePlacement placement = new BonePlacement();
     private PacketArmorStand packetArmorStandEntity = null;
     private PacketBoneEntity packetDisplayEntity = null;
     private PacketTextDisplayEntity packetTextDisplayEntity = null;
@@ -302,12 +303,14 @@ public class BoneTransforms {
      * The client takes the light from the block a display is in. A bone that turns around a point in the ground, for example
      * of someone who kneels, would be black, so its display stays above the ground and is drawn further down.
      */
-    private void placeDisplay() {
+    void placeDisplay() {
         Location place = getDisplayEntityTargetLocation();
         double lowest = bone.getSkeleton().getCurrentLocation().getY() + ABOVE_GROUND;
-        float sunk = (float) Math.min(0, place.getY() - lowest);
-        if (sunk < 0) place.setY(lowest);
-        packetDisplayEntity.sendLocationAndRotationAndScalePacket(place, new Vector3f(0, sunk, 0), getDisplayEntityRotation(), (float) globalMatrix.getScale()[0] * 2.5f);
+        placement.follow(place.getX(), place.getY(), place.getZ(), lowest, bone.getSkeleton().hasMoved());
+        place.set(placement.x(), placement.y(), placement.z());
+        // The client also turns the offset by the yaw of the display, which is always 180
+        packetDisplayEntity.sendLocationAndRotationAndScalePacket(place, new Vector3f(-placement.offsetX(), placement.offsetY(), -placement.offsetZ()),
+                getDisplayEntityRotation(), (float) globalMatrix.getScale()[0] * 2.5f);
     }
 
     private void sendDisplayEntityUpdatePacket() {
