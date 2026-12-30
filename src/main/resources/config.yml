@@ -8,6 +8,14 @@ additionalOutputDirectory: ""
 # grows with the square of it, and the server only moves mobs within its simulation distance.
 maxModelViewDistance: 96
 
+# Ticks between two updates of a model that only stands or walks. The client fills in what is between them. 1 is the
+# smoothest, 2 sends half as many packets. Attacks, other special animations, hits and bosses always have 1.
+calmUpdateInterval: 1
+
+# The same for models that nobody is closer to than this distance in blocks
+distantUpdateInterval: 1
+distantUpdateDistance: 32
+
 # Maximum distance for interaction and attack detection on living entities
 maxInteractionAndAttackDistanceForLivingEntities: 64
 

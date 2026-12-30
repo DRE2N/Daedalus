@@ -47,6 +47,11 @@ public class SkeletonWatchers implements Listener {
     }
     private boolean updateWatchers = true;
 
+    /** @return how far away the closest player was at the last check, in blocks */
+    double getNearest() {
+        return nearest;
+    }
+
     public boolean hasObservers() {
         return !viewers.isEmpty();
     }
@@ -60,6 +65,7 @@ public class SkeletonWatchers implements Listener {
     private static final int EDGE = 8;
     private volatile int interval = UPDATE_INTERVAL;
     private volatile int ticks = 0;
+    private volatile double nearest = 0;
     /** For everybody within the view distance. */
     private final Map<UUID, Sight> sights = new ConcurrentHashMap<>();
 
@@ -165,6 +171,7 @@ public class SkeletonWatchers implements Listener {
             watching.put(onlooker.id(), onlooker.player());
         }
         sights.keySet().retainAll(around);
+        this.nearest = nearest;
         interval = nearest == Double.MAX_VALUE ? LONELY_INTERVAL : UPDATE_INTERVAL;
         if (isUpToDate(watching.keySet())) return;
 

@@ -1,5 +1,6 @@
 package com.magmaguy.freeminecraftmodels.customentity.core;
 
+import com.magmaguy.freeminecraftmodels.config.DefaultConfig;
 import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
 import com.magmaguy.freeminecraftmodels.dataconverter.BoneBlueprint;
 import com.magmaguy.freeminecraftmodels.dataconverter.SkeletonBlueprint;
@@ -205,10 +206,35 @@ public class Skeleton {
 
         if (getSkeletonWatchers().hasObservers()) {
             modeledEntity.getAnimationComponent().catchUp();
+            if (!isPassDue(tinted)) return;
             pass();
             // Bones that did not move still have their colour to tell
             if (tinted) boneMap.values().forEach(Bone::sendChanges);
         }
+    }
+
+    /** Ticks between two passes, and what the clients take for each. */
+    private int passInterval = 1;
+    private int sincePass = 0;
+
+    private boolean isPassDue(boolean tinted) {
+        // Whoever moves a model by itself needs every frame
+        boolean calm = !tinted && !modeledEntity.isTickedByOwner() && !modeledEntity.isDying() && !modeledEntity.getAnimationComponent().isBusy();
+        int wanted = passInterval(calm, skeletonWatchers.getNearest());
+        if (wanted != passInterval) {
+            passInterval = wanted;
+            sincePass = 0;
+            boneMap.values().forEach(bone -> bone.setInterpolation(wanted));
+            return true;
+        }
+        if (++sincePass < wanted) return false;
+        sincePass = 0;
+        return true;
+    }
+
+    static int passInterval(boolean calm, double nearest) {
+        if (!calm) return 1;
+        return nearest > DefaultConfig.distantUpdateDistance ? Math.max(DefaultConfig.calmUpdateInterval, DefaultConfig.distantUpdateInterval) : DefaultConfig.calmUpdateInterval;
     }
 
     /** Only finds out who sees the model. For the clock, while somebody else moves it. */

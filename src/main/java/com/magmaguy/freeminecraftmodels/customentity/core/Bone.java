@@ -186,6 +186,10 @@ public class Bone {
         if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().colour(color);
     }
 
+    void setInterpolation(int ticks) {
+        if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().setInterpolation(ticks);
+    }
+
     void sendChanges() {
         if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().sendChanges();
     }

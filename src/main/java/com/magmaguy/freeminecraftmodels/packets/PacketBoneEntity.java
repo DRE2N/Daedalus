@@ -42,6 +42,13 @@ public class PacketBoneEntity extends PacketEntity {
         resendEntityDataForAll();
     }
 
+    /** Ticks in which the client moves the bone to its next pose. Tells the viewers at once, as it has to be there before the pose. */
+    public synchronized void setInterpolation(int ticks) {
+        synchedEntityData.set(DataAccessors.display_transformationInterpolationData, ticks);
+        synchedEntityData.set(DataAccessors.display_posRotInterpolationData, ticks);
+        sendChangedData();
+    }
+
     public void setHorseLeatherArmorColor(Color color) {
         colour(color);
         sendChanges();
