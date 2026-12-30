@@ -46,6 +46,8 @@ public class PacketEntity {
 
     private static final double STILL = 1.0E-4;
     private boolean sentPosition;
+    /** Counts what the viewers were told. */
+    private int updates = 0;
 
     double x;
     double y;
@@ -75,6 +77,8 @@ public class PacketEntity {
         // Somebody who was here before a relog
         viewers.removeIf(viewer -> viewer != serverPlayer && viewer.getUUID().equals(serverPlayer.getUUID()));
         viewers.add(serverPlayer);
+        int shown = updates;
+        PacketBatch.afterSending(() -> catchUp(serverPlayer, shown));
         ClientboundAddEntityPacket addEntityPacket = new ClientboundAddEntityPacket(entityId, uuid, x, y, z, pitch, yaw, entityType, 0, Vec3.ZERO, 0);
         ClientboundSetEntityDataPacket entityDataPacket = null;
         if (synchedEntityData != null) {
@@ -87,6 +91,20 @@ public class PacketEntity {
         }
         ClientboundBundlePacket bundlePacket = new ClientboundBundlePacket(List.of(addEntityPacket));
         PacketBatch.send(serverPlayer, bundlePacket);
+    }
+
+    /**
+     * Another thread may have sent an update before the entity itself was sent, and the client has ignored that. It gets the
+     * latest state once more. Sent while nobody can change it, so all later updates also arrive later.
+     */
+    private synchronized void catchUp(ServerPlayer viewer, int shown) {
+        if (isRemoved || updates == shown || !viewers.contains(viewer)) return;
+        if (synchedEntityData == null) PacketBatch.sendNow(viewer, teleportPacket());
+        else PacketBatch.sendNow(viewer, new ClientboundBundlePacket(List.of(teleportPacket(), new ClientboundSetEntityDataPacket(entityId, synchedEntityData.packAll()))));
+    }
+
+    private ClientboundTeleportEntityPacket teleportPacket() {
+        return new ClientboundTeleportEntityPacket(entityId, new PositionMoveRotation(new Vec3(x, y, z), new Vec3(0, 0, 0), yaw, pitch), new HashSet<>(), false);
     }
 
     public void hideFrom(Player player) {
@@ -117,6 +135,7 @@ public class PacketEntity {
 
     public synchronized void resendEntityData(ServerPlayer serverPlayer) {
         if (synchedEntityData != null) {
+            updates++;
             ClientboundSetEntityDataPacket entityDataPacket = new ClientboundSetEntityDataPacket(entityId, synchedEntityData.packAll());
             PacketBatch.send(serverPlayer, entityDataPacket);
         }
@@ -131,7 +150,9 @@ public class PacketEntity {
     /** Tells the viewers only what has changed since the last time. */
     protected synchronized void sendChangedData() {
         List<SynchedEntityData.DataValue<?>> changes = synchedEntityData.packDirty();
-        if (changes != null) sendPacketToAllViewers(new ClientboundSetEntityDataPacket(entityId, changes));
+        if (changes == null) return;
+        updates++;
+        sendPacketToAllViewers(new ClientboundSetEntityDataPacket(entityId, changes));
     }
 
     public boolean hasViewers() {
@@ -159,9 +180,8 @@ public class PacketEntity {
         this.x = x;
         this.y = y;
         this.z = z;
-        PositionMoveRotation positionMoveRotation = new PositionMoveRotation(new Vec3(x, y, z), new Vec3(0, 0, 0), yaw, pitch);
-        ClientboundTeleportEntityPacket teleportEntityPacket = new ClientboundTeleportEntityPacket(entityId, positionMoveRotation, new HashSet<>(), false);
-        sendPacketToAllViewers(teleportEntityPacket);
+        updates++;
+        sendPacketToAllViewers(teleportPacket());
     }
 
     public void setView(double yaw, double pitch) {

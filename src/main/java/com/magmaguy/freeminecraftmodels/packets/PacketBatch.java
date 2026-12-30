@@ -17,9 +17,9 @@ import java.util.function.BiConsumer;
  * come from the main thread on its own, and that costs far more than the packet. The client also applies a bundle at once,
  * so no bone is ahead of the others.
  * <p>
- * Every thread has its own batch, so packets of different threads can overtake each other. That does no harm to updates: the
- * client ignores those of entities it does not know, and new displays come with the latest state. Whoever shows or hides
- * something has to {@link #flush()} before another thread may do the same.
+ * Every thread has its own batch, so packets of different threads can overtake each other. The client ignores an update that
+ * arrives before its entity does, so whoever shows one looks at it again {@link #afterSending}. Whoever shows or hides
+ * something also has to {@link #flush()} before another thread may do the same.
  */
 public final class PacketBatch<V> {
 
@@ -28,6 +28,7 @@ public final class PacketBatch<V> {
 
     private final BiConsumer<V, Packet<?>> connection;
     private final Map<V, List<Packet<? super ClientGamePacketListener>>> queued = new IdentityHashMap<>();
+    private final List<Runnable> checks = new ArrayList<>();
     private int depth = 0;
 
     PacketBatch(BiConsumer<V, Packet<?>> connection) {
@@ -46,6 +47,20 @@ public final class PacketBatch<V> {
 
     static void send(ServerPlayer viewer, Packet<?> packet) {
         CURRENT.get().add(viewer, packet);
+    }
+
+    /** Runs the check once everything collected so far is on its way. Not at all without a batch, as nothing has to wait then. */
+    static void afterSending(Runnable check) {
+        CURRENT.get().addCheck(check);
+    }
+
+    /** Past the batch, for the checks. */
+    static void sendNow(ServerPlayer viewer, Packet<?> packet) {
+        CURRENT.get().connection.accept(viewer, packet);
+    }
+
+    void addCheck(Runnable check) {
+        if (depth > 0) checks.add(check);
     }
 
     void collect(Runnable action) {
@@ -70,7 +85,7 @@ public final class PacketBatch<V> {
     }
 
     void sendQueued() {
-        if (queued.isEmpty()) return;
+        if (queued.isEmpty() && checks.isEmpty()) return;
         RuntimeException failure = null;
         for (Map.Entry<V, List<Packet<? super ClientGamePacketListener>>> entry : queued.entrySet()) {
             try {
@@ -81,6 +96,15 @@ public final class PacketBatch<V> {
             }
         }
         queued.clear();
+        List<Runnable> due = List.copyOf(checks);
+        checks.clear();
+        for (Runnable check : due) {
+            try {
+                check.run();
+            } catch (RuntimeException e) {
+                failure = e;
+            }
+        }
         if (failure != null) throw failure;
     }
 

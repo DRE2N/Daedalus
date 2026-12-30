@@ -122,4 +122,34 @@ class PacketBatchTest {
         broken.collect(() -> { });
         assertEquals(2, sent.size());
     }
+
+    @Test
+    void checksRunOnceAfterEverythingIsSent() {
+        List<Integer> sentBefore = new ArrayList<>();
+        batch.collect(() -> {
+            batch.add("A", packet());
+            batch.addCheck(() -> sentBefore.add(sent.size()));
+            batch.add("B", packet());
+            batch.sendQueued();
+            assertEquals(List.of(2), sentBefore);
+        });
+        assertEquals(List.of(2), sentBefore);
+    }
+
+    @Test
+    void withoutABatchThereIsNothingToCheck() {
+        batch.addCheck(() -> sent.add(null));
+        batch.collect(() -> batch.add("A", packet()));
+        assertEquals(1, sent.size());
+    }
+
+    @Test
+    void aBrokenCheckDoesNotStopTheOthers() {
+        List<String> ran = new ArrayList<>();
+        assertThrows(IllegalStateException.class, () -> batch.collect(() -> {
+            batch.addCheck(() -> { throw new IllegalStateException("broken on purpose"); });
+            batch.addCheck(() -> ran.add("second"));
+        }));
+        assertEquals(List.of("second"), ran);
+    }
 }
