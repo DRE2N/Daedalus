@@ -6,7 +6,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 
 public class DefaultConfig {
 
-    public static int maxModelViewDistance = 512;
+    public static int maxModelViewDistance = 96;
     public static int maxInteractionAndAttackDistanceForLivingEntities = 64;
     public static int maxInteractionAndAttackDistanceForProps = 64;
     public static boolean sendCustomModelsToBedrockClients = false;
@@ -16,7 +16,7 @@ public class DefaultConfig {
         MetadataHandler.PLUGIN.saveDefaultConfig();
         FileConfiguration config = MetadataHandler.PLUGIN.getConfig();
 
-        maxModelViewDistance = config.getInt("maxModelViewDistance", 512);
+        maxModelViewDistance = config.getInt("maxModelViewDistance", 96);
         maxInteractionAndAttackDistanceForLivingEntities = config.getInt("maxInteractionAndAttackDistanceForLivingEntities", 64);
         maxInteractionAndAttackDistanceForProps = config.getInt("maxInteractionAndAttackDistanceForProps", 64);
         sendCustomModelsToBedrockClients = config.getBoolean("sendCustomModelsToBedrockClients", false);

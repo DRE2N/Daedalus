@@ -4,8 +4,9 @@
 # Leave empty to disable. Example: C:\Users\YourName\AppData\Roaming\.minecraft\resourcepacks
 additionalOutputDirectory: ""
 
-# Maximum distance in blocks at which models are visible
-maxModelViewDistance: 512
+# Maximum distance in blocks at which models are visible. The number of players who get every movement of a model
+# grows with the square of it, and the server only moves mobs within its simulation distance.
+maxModelViewDistance: 96
 
 # Maximum distance for interaction and attack detection on living entities
 maxInteractionAndAttackDistanceForLivingEntities: 64
