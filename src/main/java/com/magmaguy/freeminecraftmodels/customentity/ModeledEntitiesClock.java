@@ -2,7 +2,8 @@ package com.magmaguy.freeminecraftmodels.customentity;
 
 public class ModeledEntitiesClock {
 
-    public static final int THREAD_COUNT = Math.max(1, Runtime.getRuntime().availableProcessors() / 2);
+    /** A model takes about 0.01 to 0.04 ms, so one thread has time for more than a thousand. Every thread sends its own packet to each player. */
+    public static final int THREAD_COUNT = Math.clamp(Runtime.getRuntime().availableProcessors() / 4, 1, 4);
 
     public static ParallelModeledEntityTicker ticker = null;
 
