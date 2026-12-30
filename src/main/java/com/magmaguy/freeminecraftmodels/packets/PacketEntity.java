@@ -297,10 +297,10 @@ public class PacketEntity {
     }
 
     protected static Quaternionf eulerToQuaternion(double originalX, double originalY, double originalZ) {
-        double yaw = Math.toRadians(originalZ);
-        double pitch = Math.toRadians(originalY);
-        double roll = Math.toRadians(originalX);
+        return radiansToQuaternion(Math.toRadians(originalX), Math.toRadians(originalY), Math.toRadians(originalZ));
+    }
 
+    protected static Quaternionf radiansToQuaternion(double roll, double pitch, double yaw) {
         double cy = Math.cos(yaw * 0.5);
         double sy = Math.sin(yaw * 0.5);
         double cp = Math.cos(pitch * 0.5);

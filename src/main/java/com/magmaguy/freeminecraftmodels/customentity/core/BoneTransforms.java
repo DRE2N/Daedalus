@@ -23,6 +23,10 @@ public class BoneTransforms {
     private final TransformationMatrix localMatrix = new TransformationMatrix();
     private final TransformationMatrix globalMatrix = new TransformationMatrix();
     private final TransformationMatrix globalMatrixNoYaw = new TransformationMatrix(); // For mounted entities
+    // The blueprint makes a copy each time it is asked
+    private final Vector3f pivot;
+    private final Vector3f modelCenter;
+    private final Vector3f originalRotation;
     private final BonePlacement placement = new BonePlacement();
     private PacketArmorStand packetArmorStandEntity = null;
     private PacketBoneEntity packetDisplayEntity = null;
@@ -31,6 +35,9 @@ public class BoneTransforms {
     public BoneTransforms(Bone bone, Bone parent) {
         this.bone = bone;
         this.parent = parent;
+        pivot = bone.getBoneBlueprint().getBlueprintModelPivot();
+        modelCenter = bone.getBoneBlueprint().getModelCenter();
+        originalRotation = bone.getBoneBlueprint().getBlueprintOriginalBoneRotation();
     }
 
     public void setTextDisplayText(Component text) {
@@ -75,116 +82,52 @@ public class BoneTransforms {
             }
         } else {
             // Root bone case - copy localMatrix to globalMatrix
-            TransformationMatrix.multiplyMatrices(localMatrix, new TransformationMatrix(), globalMatrix);
+            globalMatrix.set(localMatrix);
             if (bone.getSkeleton().isMounted()) {
                 // For root bone when mounted, use the no-yaw local matrix
-                TransformationMatrix.multiplyMatrices(getLocalMatrixNoYaw(), new TransformationMatrix(), globalMatrixNoYaw);
+                globalMatrixNoYaw.set(getLocalMatrixNoYaw());
             }
         }
     }
 
     private TransformationMatrix getLocalMatrixNoYaw() {
         TransformationMatrix matrixNoYaw = new TransformationMatrix();
-        matrixNoYaw.resetToIdentityMatrix();
-
-        // Apply all the same transforms as updateLocalTransform, but skip rotateByEntityYaw
-        matrixNoYaw.translateLocal(bone.getBoneBlueprint().getBlueprintModelPivot().mul(-1, new org.joml.Vector3f()));
-
-        // translateModelCenter
-        matrixNoYaw.translateLocal(bone.getBoneBlueprint().getModelCenter());
-        if (parent != null) {
-            org.joml.Vector3f modelCenter = new org.joml.Vector3f(parent.getBoneBlueprint().getModelCenter());
-            modelCenter.mul(-1);
-            matrixNoYaw.translateLocal(modelCenter);
-        }
-
-        // translateAnimation
-        matrixNoYaw.translateLocal(
-                -bone.getAnimationTranslation().get(0),
-                bone.getAnimationTranslation().get(1),
-                bone.getAnimationTranslation().get(2));
-
-        // rotateAnimation
-        Vector test = new Vector(bone.getAnimationRotation().get(0), -bone.getAnimationRotation().get(1), -bone.getAnimationRotation().get(2));
-        test.rotateAroundY(Math.PI);
-        matrixNoYaw.rotateAnimation(
-                (float) test.getX(),
-                (float) test.getY(),
-                (float) test.getZ());
-
-        // rotateDefaultBoneRotation
-        matrixNoYaw.rotateLocal(
-                bone.getBoneBlueprint().getBlueprintOriginalBoneRotation().get(0),
-                bone.getBoneBlueprint().getBlueprintOriginalBoneRotation().get(1),
-                bone.getBoneBlueprint().getBlueprintOriginalBoneRotation().get(2));
-
-        // scaleAnimation
-        matrixNoYaw.scale(getDisplayEntityScale() / 2.5f, getDisplayEntityScale() / 2.5f, getDisplayEntityScale() / 2.5f);
-
-        matrixNoYaw.translateLocal(bone.getBoneBlueprint().getBlueprintModelPivot());
-
-
+        transformLocally(matrixNoYaw);
         return matrixNoYaw;
     }
 
     public void updateLocalTransform() {
         localMatrix.resetToIdentityMatrix();
-        shiftPivotPoint();
-        translateModelCenter();
-        translateAnimation();
-        rotateAnimation();
-        rotateDefaultBoneRotation();
-        scaleAnimation();
-        shiftPivotPointBack();
+        transformLocally(localMatrix);
         rotateByEntityYaw();
     }
 
-    private void scaleAnimation() {
-        localMatrix.scale(getDisplayEntityScale() / 2.5f, getDisplayEntityScale() / 2.5f, getDisplayEntityScale() / 2.5f);
-    }
+    /** Everything but the direction of the whole model. */
+    private void transformLocally(TransformationMatrix matrix) {
+        matrix.translateLocal(-pivot.x, -pivot.y, -pivot.z);
 
-    //Shift to model center
-    private void translateModelCenter() {
-        localMatrix.translateLocal(bone.getBoneBlueprint().getModelCenter());
-
+        //Shift to model center
+        matrix.translateLocal(modelCenter);
         //The bone is relative to its parent, so remove the offset of the parent
         if (parent != null) {
-            Vector3f modelCenter = parent.getBoneBlueprint().getModelCenter();
-            modelCenter.mul(-1);
-            localMatrix.translateLocal(modelCenter);
+            Vector3f parentCenter = parent.getBoneTransforms().modelCenter;
+            matrix.translateLocal(-parentCenter.x, -parentCenter.y, -parentCenter.z);
         }
-    }
 
-    private void shiftPivotPoint() {
-        localMatrix.translateLocal(bone.getBoneBlueprint().getBlueprintModelPivot().mul(-1));
-    }
+        Vector3f translation = bone.getAnimationTranslation();
+        matrix.translateLocal(-translation.x, translation.y, translation.z);
 
-    private void translateAnimation() {
-        localMatrix.translateLocal(
-                -bone.getAnimationTranslation().get(0),
-                bone.getAnimationTranslation().get(1),
-                bone.getAnimationTranslation().get(2));
-    }
+        // Blockbench looks the other way, so this is turned around by half a turn
+        Vector3f rotation = bone.getAnimationRotation();
+        matrix.rotateAnimation(-rotation.x, -rotation.y, rotation.z);
 
-    private void rotateAnimation() {
-        Vector test = new Vector(bone.getAnimationRotation().get(0), -bone.getAnimationRotation().get(1), -bone.getAnimationRotation().get(2));
-        test.rotateAroundY(Math.PI);
-        localMatrix.rotateAnimation(
-                (float) test.getX(),
-                (float) test.getY(),
-                (float) test.getZ());
-    }
+        matrix.rotateLocal(originalRotation.x, originalRotation.y, originalRotation.z);
 
-    private void rotateDefaultBoneRotation() {
-        localMatrix.rotateLocal(
-                bone.getBoneBlueprint().getBlueprintOriginalBoneRotation().get(0),
-                bone.getBoneBlueprint().getBlueprintOriginalBoneRotation().get(1),
-                bone.getBoneBlueprint().getBlueprintOriginalBoneRotation().get(2));
-    }
+        float scale = getDisplayEntityScale() / 2.5f;
+        matrix.scale(scale, scale, scale);
 
-    private void shiftPivotPointBack() {
         //Remove the pivot point, go back to the model center
-        localMatrix.translateLocal(bone.getBoneBlueprint().getBlueprintModelPivot());
+        matrix.translateLocal(pivot);
     }
 
     public void generateDisplay() {
@@ -221,18 +164,18 @@ public class BoneTransforms {
                 localMatrix.rotateY(Math.PI);
                 return;
             }
-            localMatrix.rotateLocal(0, (float) -Math.toRadians(bone.getSkeleton().getCurrentLocation().getYaw() + 180), 0);
+            localMatrix.rotateLocal(0, (float) -Math.toRadians(bone.getSkeleton().getPlace().getYaw() + 180), 0);
             if (bone.getSkeleton().getModeledEntity().isUpsideDown()) localMatrix.rotateLocal(0, 0, Math.PI);
         }
     }
 
     protected Location getArmorStandTargetLocation() {
         double[] translatedGlobalMatrix = globalMatrix.getTranslation();
-        Location armorStandLocation = new Location(bone.getSkeleton().getCurrentLocation().getWorld(),
+        Location armorStandLocation = new Location(bone.getSkeleton().getPlace().getWorld(),
                 translatedGlobalMatrix[0],
                 translatedGlobalMatrix[1],
                 translatedGlobalMatrix[2])
-                .add(bone.getSkeleton().getCurrentLocation());
+                .add(bone.getSkeleton().getPlace());
         armorStandLocation.setYaw(180);
         armorStandLocation.subtract(new Vector(0, BoneBlueprint.ARMOR_STAND_PIVOT_POINT_HEIGHT, 0));
         return armorStandLocation;
@@ -240,11 +183,11 @@ public class BoneTransforms {
 
     protected Location getDisplayEntityTargetLocation() {
         double[] translatedGlobalMatrix = globalMatrix.getTranslation();
-        Location displayLocation = new Location(bone.getSkeleton().getCurrentLocation().getWorld(),
+        Location displayLocation = new Location(bone.getSkeleton().getPlace().getWorld(),
                 translatedGlobalMatrix[0],
                 translatedGlobalMatrix[1],
                 translatedGlobalMatrix[2])
-                .add(bone.getSkeleton().getCurrentLocation());
+                .add(bone.getSkeleton().getPlace());
         displayLocation.setYaw(180);
         return displayLocation;
     }
@@ -304,13 +247,14 @@ public class BoneTransforms {
      * of someone who kneels, would be black, so its display stays above the ground and is drawn further down.
      */
     void placeDisplay() {
-        Location place = getDisplayEntityTargetLocation();
-        double lowest = bone.getSkeleton().getCurrentLocation().getY() + ABOVE_GROUND;
-        placement.follow(place.getX(), place.getY(), place.getZ(), lowest, bone.getSkeleton().hasMoved());
-        place.set(placement.x(), placement.y(), placement.z());
+        Location model = bone.getSkeleton().getPlace();
+        placement.follow(globalMatrix.getX() + model.getX(), globalMatrix.getY() + model.getY(), globalMatrix.getZ() + model.getZ(),
+                model.getY() + ABOVE_GROUND, bone.getSkeleton().hasMoved());
+        double[] rotation = globalMatrix.getRotation();
         // The client also turns the offset by the yaw of the display, which is always 180
-        packetDisplayEntity.sendLocationAndRotationAndScalePacket(place, new Vector3f(-placement.offsetX(), placement.offsetY(), -placement.offsetZ()),
-                getDisplayEntityRotation(), (float) globalMatrix.getScale()[0] * 2.5f);
+        packetDisplayEntity.place(placement.x(), placement.y(), placement.z(),
+                new Vector3f(-placement.offsetX(), placement.offsetY(), -placement.offsetZ()),
+                -rotation[0], rotation[1], -rotation[2], (float) globalMatrix.getScaleX() * 2.5f);
     }
 
     private void sendDisplayEntityUpdatePacket() {

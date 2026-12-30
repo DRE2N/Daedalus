@@ -65,6 +65,15 @@ public class PacketBoneEntity extends PacketEntity {
         setTransformation(newTransformation);
     }
 
+    /**
+     * @param translation how far from the position the bone is drawn
+     * @param rotationX   in radians, like the others
+     */
+    public void place(double x, double y, double z, Vector3f translation, double rotationX, double rotationY, double rotationZ, float scale) {
+        teleport(x, y, z);
+        setTransformation(new Transformation(translation, radiansToQuaternion(rotationX, rotationY, rotationZ), new Vector3f(scale), getRightRotation()));
+    }
+
     /** @param translation how far from the location the bone is drawn */
     public void sendLocationAndRotationAndScalePacket(Location location, Vector3f translation, EulerAngle eulerAngle, float scale) {
         teleport(location);

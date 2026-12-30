@@ -1,35 +1,37 @@
 package com.magmaguy.freeminecraftmodels.utils;
 
 import org.joml.Matrix3f;
-import org.joml.Matrix4d;
 import org.joml.Quaternionfc;
-import org.joml.Vector3d;
 import org.joml.Vector3f;
 
+/** Works in place, as every moving bone goes through this 20 times per second. */
 public class TransformationMatrix {
-    Matrix4d replacementMatrix = new Matrix4d();
-    private double[][] matrix = new double[4][4];
+    private final double[][] matrix = new double[4][4];
 
     public TransformationMatrix() {
         // Initialize with identity matrix
         resetToIdentityMatrix();
     }
 
+    /** @param resultMatrix must be neither of the others */
     public static void multiplyMatrices(TransformationMatrix firstMatrix, TransformationMatrix secondMatrix, TransformationMatrix resultMatrix) {
-        resultMatrix.replacementMatrix = new Matrix4d(firstMatrix.replacementMatrix).mul(secondMatrix.replacementMatrix);
         // Assume resultMatrix is already initialized to the correct dimensions (4x4)
         for (int row = 0; row < 4; row++) {
+            double[] first = firstMatrix.matrix[row];
+            double[] result = resultMatrix.matrix[row];
             for (int col = 0; col < 4; col++) {
-                resultMatrix.matrix[row][col] = 0; // Reset result matrix cell
-                for (int i = 0; i < 4; i++) {
-                    resultMatrix.matrix[row][col] += firstMatrix.matrix[row][i] * secondMatrix.matrix[i][col];
-                }
+                double sum = 0;
+                for (int i = 0; i < 4; i++) sum += first[i] * secondMatrix.matrix[i][col];
+                result[col] = sum;
             }
         }
     }
 
+    public void set(TransformationMatrix other) {
+        for (int row = 0; row < 4; row++) System.arraycopy(other.matrix[row], 0, matrix[row], 0, 4);
+    }
+
     public void resetToIdentityMatrix() {
-        replacementMatrix.identity();
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
                 matrix[i][j] = (i == j) ? 1 : 0;
@@ -38,24 +40,19 @@ public class TransformationMatrix {
     }
 
     public void translateLocal(Vector3f vector) {
-        translateLocal(vector.get(0), vector.get(1), vector.get(2));
+        translateLocal(vector.x, vector.y, vector.z);
     }
 
     public void translateLocal(float x, float y, float z) {
-        TransformationMatrix translationMatrix = new TransformationMatrix();
-        translationMatrix.matrix[0][3] = x;
-        translationMatrix.matrix[1][3] = y;
-        translationMatrix.matrix[2][3] = z;
-        multiplyWith(translationMatrix);
-        replacementMatrix.translateLocal(new Vector3d(x, y, z));
+        for (double[] row : matrix) row[3] = row[0] * x + row[1] * y + row[2] * z + row[3];
     }
 
     public void scale(double x, double y, double z) {
-        TransformationMatrix scaleMatrix = new TransformationMatrix();
-        scaleMatrix.matrix[0][0] = x;
-        scaleMatrix.matrix[1][1] = y;
-        scaleMatrix.matrix[2][2] = z;
-        multiplyWith(scaleMatrix);
+        for (double[] row : matrix) {
+            row[0] *= x;
+            row[1] *= y;
+            row[2] *= z;
+        }
     }
 
     /**
@@ -65,27 +62,20 @@ public class TransformationMatrix {
         rotateZ(z);
         rotateY(y);
         rotateX(x);
-        replacementMatrix.rotateLocalZ(z);
-        replacementMatrix.rotateLocalY(y);
-        replacementMatrix.rotateLocalX(x);
     }
 
     public void rotate(Quaternionfc rotation) {
         Matrix3f values = new Matrix3f().rotation(rotation);
-        TransformationMatrix rotationMatrix = new TransformationMatrix();
-        for (int row = 0; row < 3; row++) {
-            for (int column = 0; column < 3; column++) rotationMatrix.matrix[row][column] = values.get(column, row);
+        for (double[] row : matrix) {
+            double x = row[0], y = row[1], z = row[2];
+            for (int column = 0; column < 3; column++) {
+                row[column] = x * values.get(column, 0) + y * values.get(column, 1) + z * values.get(column, 2);
+            }
         }
-        multiplyWith(rotationMatrix);
     }
 
     public void rotateAnimation(double x, double y, double z) {
-        rotateZ(z);
-        rotateY(y);
-        rotateX(x);
-        replacementMatrix.rotateLocalZ(z);
-        replacementMatrix.rotateLocalY(y);
-        replacementMatrix.rotateLocalX(x);
+        rotateLocal(x, y, z);
     }
 
     /**
@@ -115,48 +105,37 @@ public class TransformationMatrix {
                         matrix[2][2] * matrix[2][2]
         );
 
-        Vector3d jomlScale = new Vector3d();
-        replacementMatrix.getScale(jomlScale);
         return scale;
     }
 
+    /** The first value of {@link #getScale()}. Bones have the same scale in all directions. */
+    public double getScaleX() {
+        return Math.sqrt(matrix[0][0] * matrix[0][0] + matrix[1][0] * matrix[1][0] + matrix[2][0] * matrix[2][0]);
+    }
+
     public void rotateX(double angleRadians) {
-        TransformationMatrix rotationMatrix = new TransformationMatrix();
-        rotationMatrix.matrix[1][1] = Math.cos(angleRadians);
-        rotationMatrix.matrix[1][2] = -Math.sin(angleRadians);
-        rotationMatrix.matrix[2][1] = Math.sin(angleRadians);
-        rotationMatrix.matrix[2][2] = Math.cos(angleRadians);
-        multiplyWith(rotationMatrix);
+        rotateColumns(1, 2, angleRadians);
     }
 
     public void rotateY(double angleRadians) {
-        TransformationMatrix rotationMatrix = new TransformationMatrix();
-        rotationMatrix.matrix[0][0] = Math.cos(angleRadians);
-        rotationMatrix.matrix[0][2] = Math.sin(angleRadians);
-        rotationMatrix.matrix[2][0] = -Math.sin(angleRadians);
-        rotationMatrix.matrix[2][2] = Math.cos(angleRadians);
-        multiplyWith(rotationMatrix);
+        rotateColumns(2, 0, angleRadians);
     }
 
     public void rotateZ(double angleRadians) {
-        TransformationMatrix rotationMatrix = new TransformationMatrix();
-        rotationMatrix.matrix[0][0] = Math.cos(angleRadians);
-        rotationMatrix.matrix[0][1] = -Math.sin(angleRadians);
-        rotationMatrix.matrix[1][0] = Math.sin(angleRadians);
-        rotationMatrix.matrix[1][1] = Math.cos(angleRadians);
-        multiplyWith(rotationMatrix);
+        rotateColumns(0, 1, angleRadians);
     }
 
-    private void multiplyWith(TransformationMatrix other) {
-        double[][] result = new double[4][4];
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 4; j++) {
-                for (int k = 0; k < 4; k++) {
-                    result[i][j] += this.matrix[i][k] * other.matrix[k][j];
-                }
-            }
+    /** Turns the first axis towards the second one. */
+    private void rotateColumns(int first, int second, double angleRadians) {
+        if (angleRadians == 0) return;
+        double sin = Math.sin(angleRadians);
+        double cos = Math.cos(angleRadians);
+        for (double[] row : matrix) {
+            double a = row[first];
+            double b = row[second];
+            row[first] = a * cos + b * sin;
+            row[second] = b * cos - a * sin;
         }
-        this.matrix = result;
     }
 
     /**
@@ -167,6 +146,18 @@ public class TransformationMatrix {
     public double[] getTranslation() {
         // Extract translation components directly from the matrix
         return new double[]{matrix[0][3], matrix[1][3], matrix[2][3]};
+    }
+
+    public double getX() {
+        return matrix[0][3];
+    }
+
+    public double getY() {
+        return matrix[1][3];
+    }
+
+    public double getZ() {
+        return matrix[2][3];
     }
 
     /**
@@ -220,30 +211,10 @@ public class TransformationMatrix {
         return rotation; // Returns rotations in radians
     }
 
+    /** Also resets the scale and keeps the position. */
     public void resetRotation() {
-        // Create a new identity matrix to reset rotation
-        double[][] identityRotation = {
-                {1, 0, 0, 0},
-                {0, 1, 0, 0},
-                {0, 0, 1, 0},
-                {0, 0, 0, 1}
-        };
-
-        // Keep the translation values intact
-        identityRotation[0][3] = matrix[0][3];
-        identityRotation[1][3] = matrix[1][3];
-        identityRotation[2][3] = matrix[2][3];
-
-        // Replace the current matrix's rotation part with the identity matrix
-        for (int i = 0; i < 3; i++) {
-            System.arraycopy(identityRotation[i], 0, matrix[i], 0, 3);
+        for (int row = 0; row < 3; row++) {
+            for (int column = 0; column < 3; column++) matrix[row][column] = row == column ? 1 : 0;
         }
-
-        // Reset the rotation part of replacementMatrix using the JOML library
-        replacementMatrix.m00(1).m01(0).m02(0);
-        replacementMatrix.m10(0).m11(1).m12(0);
-        replacementMatrix.m20(0).m21(0).m22(1);
-
-        // The translation part remains unchanged in replacementMatrix
     }
 }

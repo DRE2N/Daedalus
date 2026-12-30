@@ -22,9 +22,11 @@ public class Bone {
     private final Bone parent;
     private final Skeleton skeleton;
     private final BoneTransforms boneTransforms;
-    private Vector3f animationTranslation = new Vector3f();
-    private Vector3f animationRotation = new Vector3f();
+    private final Vector3f animationTranslation = new Vector3f();
+    private final Vector3f animationRotation = new Vector3f();
     private float animationScale = -1;
+    /** Whether the animation has moved it since the last pass. */
+    private boolean posed = true;
     /** What was asked for, by any thread. */
     private volatile boolean hidden = false;
     /** What the viewers have been told. Follows with the next tick of the model. */
@@ -40,22 +42,42 @@ public class Bone {
     }
 
     public void updateAnimationTranslation(float x, float y, float z) {
-        animationTranslation = new Vector3f(x, y, z);
+        if (animationTranslation.equals(x, y, z)) return;
+        animationTranslation.set(x, y, z);
+        posed = true;
     }
 
     public void updateAnimationRotation(double x, double y, double z) {
-        animationRotation = new Vector3f((float) Math.toRadians(x), (float) Math.toRadians(y), (float) Math.toRadians(z));
+        float radiansX = (float) Math.toRadians(x), radiansY = (float) Math.toRadians(y), radiansZ = (float) Math.toRadians(z);
+        if (animationRotation.equals(radiansX, radiansY, radiansZ)) return;
+        animationRotation.set(radiansX, radiansY, radiansZ);
+        posed = true;
     }
 
     public void updateAnimationScale(float animationScale) {
+        if (this.animationScale == animationScale) return;
+        posed = true;
         this.animationScale = animationScale;
     }
 
     //Note that several optimizations might be possible here, but that syncing with a base entity is necessary.
     public void transform() {
-        boneTransforms.transform();
-        boneChildren.forEach(Bone::transform);
-        skeleton.getSkeletonWatchers().sendPackets(this);
+        transform(true);
+    }
+
+    /**
+     * Leaves everything out that is still where it was in the last pass.
+     *
+     * @param changed whether what it hangs on has changed
+     */
+    void transform(boolean changed) {
+        changed |= posed || boneBlueprint.isHead() && skeleton.hasHeadTurned();
+        if (changed) {
+            posed = false;
+            boneTransforms.transform();
+        }
+        for (Bone child : boneChildren) child.transform(changed);
+        if (changed || skeleton.hasMoved()) skeleton.getSkeletonWatchers().sendPackets(this);
     }
 
     public void generateDisplay() {

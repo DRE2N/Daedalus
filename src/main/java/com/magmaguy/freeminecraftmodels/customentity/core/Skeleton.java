@@ -7,6 +7,7 @@ import com.magmaguy.freeminecraftmodels.packets.PacketBatch;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.joml.Quaternionfc;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -57,14 +58,51 @@ public class Skeleton {
     private double lastY = Double.NaN;
     private double lastZ = Double.NaN;
     private boolean moved = false;
+    /** Where the model is during this pass. The same for all bones. */
+    private Location place;
+    private float lastHeadPitch = Float.NaN;
+    private float lastHeadYaw = Float.NaN;
+    private boolean headTurned = false;
+    private Stance stance;
+
+    /** What turns or changes the model as a whole. */
+    private record Stance(float yaw, Quaternionfc rotation, boolean upsideDown, double scale, boolean mounted) {
+    }
 
     /** Whether the whole model is somewhere else than in the last pass, not only parts of it. */
     boolean hasMoved() {
         return moved;
     }
 
-    private void checkMovement() {
+    boolean hasHeadTurned() {
+        return headTurned;
+    }
+
+    Location getPlace() {
+        return place;
+    }
+
+    /** @return whether all bones have to be calculated again */
+    private boolean beginPass(Location location) {
+        place = location;
+        float pitch = currentHeadPitch, yaw = currentHeadYaw;
+        headTurned = pitch != lastHeadPitch || yaw != lastHeadYaw;
+        lastHeadPitch = pitch;
+        lastHeadYaw = yaw;
+        checkMovement(location);
+        Stance next = new Stance(location.getYaw(), modeledEntity.getRotation(), modeledEntity.isUpsideDown(), modeledEntity.getScaleModifier(), isMounted);
+        boolean changed = !next.equals(stance);
+        stance = next;
+        return changed;
+    }
+
+    /** Moves the bones for everybody who sees them. */
+    private void pass() {
         Location location = getCurrentLocation();
+        if (location != null) rootBone.transform(beginPass(location));
+    }
+
+    private void checkMovement(Location location) {
         moved = !(Math.abs(location.getX() - lastX) < STILL && Math.abs(location.getY() - lastY) < STILL && Math.abs(location.getZ() - lastZ) < STILL);
         if (!moved) return;
         lastX = location.getX();
@@ -73,10 +111,12 @@ public class Skeleton {
     }
 
     public void generateDisplays() {
+        place = getCurrentLocation();
         rootBone.generateDisplay();
         boneMap.values().forEach(bone -> {
             if (bone.getBoneBlueprint().isNameTag()) nametags.add(bone);
         });
+        spawned = true;
     }
 
     public void remove() {
@@ -101,6 +141,8 @@ public class Skeleton {
         return boneMap.values();
     }
 
+    /** The clock already knows the model before the main thread has made its displays. */
+    private volatile boolean spawned = false;
     private volatile boolean visibilityChanged = false;
 
     /**
@@ -122,6 +164,7 @@ public class Skeleton {
      * This updates animations. The plugin runs this automatically, don't use it unless you know what you're doing!
      */
     public void tick() {
+        if (!spawned) return;
         // Before the watchers, so that a bone hidden from the start is never seen
         if (visibilityChanged) {
             visibilityChanged = false;
@@ -159,8 +202,7 @@ public class Skeleton {
         }
 
         if (getSkeletonWatchers().hasObservers()) {
-            checkMovement();
-            rootBone.transform();
+            pass();
         }
     }
 
