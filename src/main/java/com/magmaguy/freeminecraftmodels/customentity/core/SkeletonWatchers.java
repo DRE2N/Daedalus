@@ -2,12 +2,14 @@ package com.magmaguy.freeminecraftmodels.customentity.core;
 
 import com.magmaguy.freeminecraftmodels.MetadataHandler;
 import com.magmaguy.freeminecraftmodels.config.DefaultConfig;
+import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
 import com.magmaguy.freeminecraftmodels.customentity.PropEntity;
 import com.magmaguy.freeminecraftmodels.packets.PacketBatch;
 import com.magmaguy.freeminecraftmodels.thirdparty.BedrockChecker;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.util.Vector;
@@ -51,10 +53,20 @@ public class SkeletonWatchers implements Listener {
 
     private int watcherUpdateCounter = 0;
     private static final int UPDATE_INTERVAL = 4;
+    /** Nobody gets from beyond {@link #APPROACH} to a model in that time. */
+    private static final int LONELY_INTERVAL = 10;
+    /** Blocks beyond the view distance in which somebody may come closer. */
+    private static final int APPROACH = 32;
+    private static final int EDGE = 8;
+    private volatile int interval = UPDATE_INTERVAL;
+    private volatile int ticks = 0;
+    /** For everybody within the view distance. */
+    private final Map<UUID, Sight> sights = new ConcurrentHashMap<>();
 
     public void tick() {
+        ticks++;
         watcherUpdateCounter++;
-        if (watcherUpdateCounter >= UPDATE_INTERVAL) {
+        if (watcherUpdateCounter >= interval) {
             updateWatcherList();
             watcherUpdateCounter = 0;
         }
@@ -133,18 +145,27 @@ public class SkeletonWatchers implements Listener {
         Location location = skeleton.getCurrentLocation();
         if (location == null) return;
 
-        double sightCheckDistanceMin = Math.pow(MIN_VIEW_DISTANCE, 2);
-        double maxViewDistanceSquared = Math.pow(skeleton.getModeledEntity().getViewDistance(), 2);
+        ModeledEntity model = skeleton.getModeledEntity();
+        double viewDistance = model.getViewDistance();
+        double nearest = Double.MAX_VALUE;
+        int now = ticks;
         // Looking for walls takes a while, so nobody has to wait for that
         Map<UUID, Player> watching = new HashMap<>();
-        for (Player player : location.getWorld().getPlayers()) {
-            if (!skeleton.getModeledEntity().isShownTo(player)) continue;
-            double distance = player.getLocation().distanceSquared(location);
-            if (distance < sightCheckDistanceMin ||
-                    distance < maxViewDistanceSquared && isModelInSight(player)) {
-                watching.put(player.getUniqueId(), player);
-            }
+        Set<UUID> around = new HashSet<>();
+        for (Onlookers.Onlooker onlooker : Onlookers.in(location.getWorld())) {
+            double distance = Math.sqrt(onlooker.distanceSquared(location));
+            if (distance >= viewDistance + APPROACH || !model.isShownTo(onlooker.player())) continue;
+            nearest = Math.min(nearest, distance);
+            // Whoever walks along the edge keeps it, instead of getting all bones again and again
+            if (distance >= viewDistance + (viewers.contains(onlooker.id()) ? EDGE : 0) && distance >= MIN_VIEW_DISTANCE) continue;
+            around.add(onlooker.id());
+            Sight sight = sights.computeIfAbsent(onlooker.id(), ignored -> new Sight());
+            if (distance < MIN_VIEW_DISTANCE || !model.isHiddenByBlocks()) sight.seen(now);
+            else if (!isModelInSight(sight, onlooker, location, distance, now)) continue;
+            watching.put(onlooker.id(), onlooker.player());
         }
+        sights.keySet().retainAll(around);
+        interval = nearest == Double.MAX_VALUE ? LONELY_INTERVAL : UPDATE_INTERVAL;
         if (isUpToDate(watching.keySet())) return;
 
         exclusively(() -> {
@@ -161,61 +182,31 @@ public class SkeletonWatchers implements Listener {
         return watching.equals(viewers) && watching.stream().noneMatch(this::hasForgotten);
     }
 
-    /**
-     * Checks if any part of the skeleton model is in the player's line of sight.
-     * Tests the center and strategic corners of the bounding box, going from top to bottom.
-     *
-     * @param player the player to check for
-     * @return true if any part of the entity is visible
-     */
-    private boolean isModelInSight(Player player) {
-        // Quick sanity checks
-        if (skeleton.getModeledEntity() == null || !skeleton.getModeledEntity().isHiddenByBlocks()) return true;
-
-        // Get the entity's hitbox
+    /** Looks at the middle of the hitbox and at every other corner of it, first at the upper ones. */
+    private boolean isModelInSight(Sight sight, Onlookers.Onlooker onlooker, Location location, double distance, int now) {
         OrientedBoundingBox hitbox = skeleton.getModeledEntity().getHitboxComponent().getObbHitbox();
         if (hitbox == null) return true;
-
-        // First try the center point (most efficient check)
-        Vector3d center = hitbox.getCenter();
-        if (isPointVisible(player, new Vector(center.x, center.y, center.z))) {
-            return true;
-        }
-
-        // If center isn't visible, check key points of the bounding box
-        Vector3d[] corners = hitbox.getCorners();
-
-        // Check every other corner, prioritizing top to bottom
-        // OBB corner layout:
-        // 0: top front right, 1: top back right (top corners)
-        // 4: top front left, 5: top back left (top corners)
-        // 2: bottom front right, 3: bottom back right (bottom corners)
-        // 6: bottom front left, 7: bottom back left (bottom corners)
-
-        // Check top corners first (0, 4) - one from each side, skipping every other one
-        if (isPointVisible(player, new Vector(corners[0].x, corners[0].y, corners[0].z))) {
-            return true;
-        }
-        if (isPointVisible(player, new Vector(corners[4].x, corners[4].y, corners[4].z))) {
-            return true;
-        }
-
-        // Then check bottom corners (2, 6) - one from each side, maintaining top-to-bottom order
-        if (isPointVisible(player, new Vector(corners[2].x, corners[2].y, corners[2].z))) {
-            return true;
-        }
-        return isPointVisible(player, new Vector(corners[6].x, corners[6].y, corners[6].z));
-
-        // No points were visible
+        // The same as long as none of them moves
+        double place = onlooker.x() + 31 * (onlooker.eyeY() + 31 * (onlooker.z() + 31 * (location.getX() + 31 * (location.getY() + 31 * location.getZ()))));
+        Vector eye = new Vector(onlooker.x(), onlooker.eyeY(), onlooker.z());
+        return sight.check(now, distance, place, point -> {
+            Vector3d target = switch (point) {
+                case 0 -> hitbox.getCenter();
+                case 1 -> hitbox.getCorners()[0];
+                case 2 -> hitbox.getCorners()[4];
+                case 3 -> hitbox.getCorners()[2];
+                default -> hitbox.getCorners()[6];
+            };
+            return isPointVisible(location.getWorld(), eye, new Vector(target.x, target.y, target.z));
+        });
     }
 
     /** Only blocks that hide what is behind them count. Any number of leaves, plants or glass panes can be in between. */
-    private boolean isPointVisible(Player player, Vector point) {
-        Location eye = player.getEyeLocation();
-        Vector toPoint = point.clone().subtract(eye.toVector());
+    private boolean isPointVisible(World world, Vector eye, Vector point) {
+        Vector toPoint = point.subtract(eye);
         double distance = toPoint.length();
         if (distance < 1.0E-4) return true;
-        return eye.getWorld().rayTraceBlocks(eye, toPoint.normalize(), distance, FluidCollisionMode.NEVER, true,
+        return world.rayTraceBlocks(eye.toLocation(world), toPoint.normalize(), distance, FluidCollisionMode.NEVER, true,
                 block -> block.getType().isOccluding()) == null;
     }
 

@@ -25,6 +25,7 @@ import java.util.Optional;
  * Unlike an axis-aligned bounding box, this can rotate with the model.
  * Optimized for performance with object reuse and dirty flag system.
  * Now supports dynamic scaling.
+ * The clock moves it while the main thread looks for hits, so whatever uses the cached values is synchronized.
  */
 public class OrientedBoundingBox {
 
@@ -291,7 +292,7 @@ public class OrientedBoundingBox {
      * @param location The location to update from
      * @return this OrientedBoundingBox for method chaining
      */
-    public OrientedBoundingBox update(Location location) {
+    public synchronized OrientedBoundingBox update(Location location) {
         if (lastLocation != null && lastLocation.equals(location)) {
             // Still check for scale updates even if location hasn't changed
             updateScale();
@@ -358,7 +359,7 @@ public class OrientedBoundingBox {
      *
      * @return Array of corner vectors
      */
-    public Vector3d[] getCorners() {
+    public synchronized Vector3d[] getCorners() {
         updateHalfExtents(); // Ensure scale is applied
         if (cornersDirty) {
             updateCorners();
@@ -396,7 +397,7 @@ public class OrientedBoundingBox {
      * @param maxDistance The maximum distance to check
      * @return The distance to the intersection point, or -1 if no intersection
      */
-    public double rayIntersection(Location eyeLocation, double maxDistance) {
+    public synchronized double rayIntersection(Location eyeLocation, double maxDistance) {
         // Ensure scale and inverse rotation are up to date
         updateScale();
         updateHalfExtents();
@@ -501,7 +502,7 @@ public class OrientedBoundingBox {
     /**
      * Tests whether a world‐space point lies inside this OBB.
      */
-    public boolean containsPoint(Location loc) {
+    public synchronized boolean containsPoint(Location loc) {
         // ensure our scale, inverse rotation are up-to-date
         updateScale();
         updateHalfExtents();

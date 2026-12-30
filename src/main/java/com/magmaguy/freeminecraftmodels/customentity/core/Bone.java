@@ -141,7 +141,8 @@ public class Bone {
     boolean warned = false;
 
     public synchronized void displayTo(Player player) {
-        if (withheld) return;
+        // It may have been hidden just now, before the viewers were told
+        if (withheld || isHidden()) return;
         boolean isBedrock = BedrockChecker.isBedrock(player);
         if (isBedrock && DefaultConfig.sendCustomModelsToBedrockClients) return;
         if (boneBlueprint.isNameTag()) {

@@ -10,6 +10,7 @@ import com.magmaguy.freeminecraftmodels.customentity.ModeledEntityEvents;
 import com.magmaguy.freeminecraftmodels.customentity.PropEntity;
 import com.magmaguy.freeminecraftmodels.customentity.VFXEntity;
 import com.magmaguy.freeminecraftmodels.customentity.core.OBBHitDetection;
+import com.magmaguy.freeminecraftmodels.customentity.core.Onlookers;
 import com.magmaguy.freeminecraftmodels.customentity.core.components.InteractionComponent;
 import com.magmaguy.freeminecraftmodels.dataconverter.FileModelConverter;
 import com.magmaguy.freeminecraftmodels.listeners.EntityTeleportEvent;
@@ -69,6 +70,8 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
         Bukkit.getPluginManager().registerEvents(new InteractionComponent.InteractionComponentEvents(), this);
         OutputFolder.zipResourcePack();
 
+        Onlookers.update();
+        Bukkit.getScheduler().runTaskTimer(this, Onlookers::update, 1, 1);
         ModeledEntitiesClock.start();
         PropEntity.onStartup();
         OBBHitDetection.startProjectileDetection();

@@ -170,7 +170,8 @@ public class Skeleton {
             visibilityChanged = false;
             skeletonWatchers.exclusively(() -> boneMap.values().forEach(bone -> bone.applyVisibility(skeletonWatchers)));
         }
-        skeletonWatchers.tick();
+        // The owner of a model is the main thread, which has no time to look for walls. The clock does that, see watch()
+        if (!modeledEntity.isTickedByOwner()) skeletonWatchers.tick();
 
         // handle tint animation
         boolean tinted = tinting;
@@ -208,6 +209,11 @@ public class Skeleton {
             // Bones that did not move still have their colour to tell
             if (tinted) boneMap.values().forEach(Bone::sendChanges);
         }
+    }
+
+    /** Only finds out who sees the model. For the clock, while somebody else moves it. */
+    public void watch() {
+        if (spawned) skeletonWatchers.tick();
     }
 
     /**

@@ -242,6 +242,7 @@ public class ModeledEntity {
 
     void clockTick() {
         if (!tickedByOwner) tick();
+        else if (!isRemoved && getLocation() != null) skeleton.watch();
     }
 
     public void tick() {
