@@ -203,6 +203,7 @@ public class Skeleton {
         }
 
         if (getSkeletonWatchers().hasObservers()) {
+            modeledEntity.getAnimationComponent().catchUp();
             pass();
             // Bones that did not move still have their colour to tell
             if (tinted) boneMap.values().forEach(Bone::sendChanges);

@@ -101,6 +101,11 @@ public class AnimationComponent {
         animationManager.tick();
     }
 
+    /** Internal use only. Nothing poses a model that nobody sees, so it has to be done before somebody does. */
+    public void catchUp() {
+        if (animationManager != null) animationManager.catchUp();
+    }
+
     /**
      * Internal use only - do not call manually
      */

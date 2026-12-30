@@ -23,6 +23,10 @@ public class AnimationManager {
     /** Ticks in which one animation passes into the next. */
     private static final int FADE_TICKS = 4;
     private final Map<Bone, Pose> fadeFrom = new HashMap<>();
+    /** What the model would show if somebody had seen the last tick, or null if it does. */
+    private Animation skippedAnimation;
+    private int skippedFrame;
+    private boolean skippedMix;
     private int fade;
     private int fadeTicks;
 
@@ -153,7 +157,16 @@ public class AnimationManager {
         return current == null ? null : current.getType();
     }
 
+    /** Poses the model as if somebody had seen it all the time. */
+    public synchronized void catchUp() {
+        if (skippedAnimation == null) return;
+        pose(skippedAnimation, skippedFrame);
+        if (skippedMix) mix();
+        skippedAnimation = null;
+    }
+
     private void beginFade(int ticks) {
+        catchUp();
         fadeFrom.clear();
         fade = 0;
         fadeTicks = current == null ? 0 : ticks;
@@ -165,9 +178,8 @@ public class AnimationManager {
     }
 
     /** Mixes the new animation with the pose that the model had when it began. */
-    private void applyFade() {
-        if (fade >= fadeTicks) return;
-        float t = ++fade / (float) (fadeTicks + 1);
+    private void mix() {
+        float t = fade / (float) (fadeTicks + 1);
         float share = t * t * (3 - 2 * t);
         fadeFrom.forEach((bone, from) -> {
             Vector3f rotation = bone.getAnimationRotation();
@@ -221,7 +233,24 @@ public class AnimationManager {
             frame = (int) Math.min(counter, duration - 1);
         }
 
-        // apply rotations/translations/scales in one pass
+        boolean mixes = fade < fadeTicks;
+        if (mixes) fade++;
+        if (modeledEntity.getSkeleton().getSkeletonWatchers().hasObservers()) {
+            skippedAnimation = null;
+            pose(anim, frame);
+            if (mixes) mix();
+        } else {
+            skippedAnimation = anim;
+            skippedFrame = frame;
+            skippedMix = mixes;
+        }
+
+        // advance the counter for next tick
+        anim.incrementCounter();
+    }
+
+    /** Applies rotations/translations/scales in one pass. */
+    private static void pose(Animation anim, int frame) {
         anim.getAnimationFrames().forEach((part, frames) -> {
             if (frames == null || frames.length <= frame) {
                 // reset to default
@@ -235,11 +264,6 @@ public class AnimationManager {
                 part.updateAnimationScale(f.scale != null ? f.scale : 1f);
             }
         });
-
-        applyFade();
-
-        // advance the counter for next tick
-        anim.incrementCounter();
     }
 
     public boolean hasAnimation(String animationName) {
