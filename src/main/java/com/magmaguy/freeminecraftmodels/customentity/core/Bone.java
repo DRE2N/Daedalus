@@ -25,6 +25,10 @@ public class Bone {
     private Vector3f animationTranslation = new Vector3f();
     private Vector3f animationRotation = new Vector3f();
     private float animationScale = -1;
+    /** What was asked for, by any thread. */
+    private volatile boolean hidden = false;
+    /** What the viewers have been told. Follows with the next tick of the model. */
+    private boolean withheld = false;
 
     public Bone(BoneBlueprint boneBlueprint, Bone parent, Skeleton skeleton) {
         this.boneBlueprint = boneBlueprint;
@@ -59,6 +63,36 @@ public class Bone {
         boneChildren.forEach(Bone::generateDisplay);
     }
 
+    void setHidden(boolean hidden) {
+        this.hidden = hidden;
+    }
+
+    /** Whether it or a bone it hangs on is hidden. */
+    public boolean isHidden() {
+        return hidden || parent != null && parent.isHidden();
+    }
+
+    /**
+     * Takes the display away from its viewers or gives it back to them. Players who come later are covered by
+     * {@link #displayTo}, which must not run in between.
+     */
+    synchronized void applyVisibility(SkeletonWatchers watchers) {
+        boolean hide = isHidden();
+        if (hide == withheld) return;
+        withheld = hide;
+        if (hide) {
+            if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().hideFromAll();
+            if (boneTransforms.getPacketTextDisplayEntity() != null) boneTransforms.getPacketTextDisplayEntity().hideFromAll();
+            return;
+        }
+        boneTransforms.catchUp();
+        // Only asked now, as others add viewers from their own threads.
+        for (UUID viewer : watchers.getViewers()) {
+            Player player = Bukkit.getPlayer(viewer);
+            if (player != null) displayTo(player);
+        }
+    }
+
     public void setNameVisible(boolean visible) {
         boneChildren.forEach(child -> child.setNameVisible(visible));
     }
@@ -84,7 +118,8 @@ public class Bone {
 
     boolean warned = false;
 
-    public void displayTo(Player player) {
+    public synchronized void displayTo(Player player) {
+        if (withheld) return;
         boolean isBedrock = BedrockChecker.isBedrock(player);
         if (isBedrock && DefaultConfig.sendCustomModelsToBedrockClients) return;
         if (boneBlueprint.isNameTag()) {
@@ -118,6 +153,7 @@ public class Bone {
     }
 
     public void spawnParticles(Particle particle, double speed) {
+        if (isHidden()) return;
         Location boneLocation;
         if (boneTransforms.getPacketDisplayEntity() != null) {
             boneLocation = boneTransforms.getDisplayEntityTargetLocation();

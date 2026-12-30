@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class Skeleton {
 
@@ -79,6 +80,19 @@ public class Skeleton {
         return boneMap.values();
     }
 
+    private volatile boolean visibilityChanged = false;
+
+    /**
+     * @param hidden whether the matching bones should be gone or back
+     * @param bones  gets the names from Blockbench
+     */
+    public void setBonesHidden(Predicate<String> bones, boolean hidden) {
+        for (Bone bone : boneMap.values()) {
+            if (bones.test(bone.getBoneBlueprint().getOriginalBoneName())) bone.setHidden(hidden);
+        }
+        visibilityChanged = true;
+    }
+
     private boolean tinting = false;
     private int tintCounter = 0;
     private volatile float tintStrength = 1;
@@ -87,6 +101,11 @@ public class Skeleton {
      * This updates animations. The plugin runs this automatically, don't use it unless you know what you're doing!
      */
     public void tick() {
+        // Before the watchers, so that a bone hidden from the start is never seen
+        if (visibilityChanged) {
+            visibilityChanged = false;
+            boneMap.values().forEach(bone -> bone.applyVisibility(skeletonWatchers));
+        }
         skeletonWatchers.tick();
 
         // handle tint animation

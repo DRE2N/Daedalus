@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 public class ModeledEntity {
 
@@ -215,6 +216,21 @@ public class ModeledEntity {
     /** Whether players only get to see it while no blocks are in between. */
     public boolean isHiddenByBlocks() {
         return true;
+    }
+
+    /**
+     * Takes parts off the model, together with everything that hangs on them. Animations go on without them and the
+     * hitbox stays. Only counts for this model, so another one for the same entity is complete again.
+     *
+     * @param bones gets the names from Blockbench, for example {@code "helmet"::equals} or {@code name -> name.startsWith("shard_")}
+     */
+    public void hideBones(Predicate<String> bones) {
+        skeleton.setBonesHidden(bones, true);
+    }
+
+    /** Puts hidden parts back. They stay away for as long as a bone they hang on is hidden. */
+    public void showBones(Predicate<String> bones) {
+        skeleton.setBonesHidden(bones, false);
     }
 
     /** Removes the model and leaves the entity it belongs to alone. */

@@ -271,6 +271,12 @@ public class BoneTransforms {
         }
     }
 
+    /** Nothing moves a display without viewers, so before it is shown again it has to catch up with the bone. */
+    void catchUp() {
+        if (packetDisplayEntity != null) sendDisplayEntityUpdatePacket();
+        if (packetTextDisplayEntity != null) sendTextDisplayUpdatePacket();
+    }
+
     private void sendTextDisplayUpdatePacket() {
         packetTextDisplayEntity.sendLocationAndRotationAndScalePacket(
                 getArmorStandTargetLocation(),

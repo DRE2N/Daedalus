@@ -96,6 +96,10 @@ public class PacketEntity {
         viewers.remove(serverPlayer);
     }
 
+    public void hideFromAll() {
+        viewers.forEach(this::removeViewer);
+    }
+
     public void remove() {
         isRemoved = true;
         ClientboundRemoveEntitiesPacket removeEntityPacket = new ClientboundRemoveEntitiesPacket(entityId);
