@@ -10,8 +10,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.bukkit.plugin.IllegalPluginAccessException;
 import org.bukkit.util.Vector;
 import org.joml.Vector3d;
 
@@ -19,6 +21,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 
 public class SkeletonWatchers implements Listener {
     /** Counts how often the client of a player has dropped all of its entities. Written on the main thread, read by the clock. */
@@ -35,9 +39,15 @@ public class SkeletonWatchers implements Listener {
     /**
      * Held while somebody gets to see the model or loses it, until the packets for it are sent. Otherwise a thread could
      * bring back what another one has just removed. Always taken before the one of a bone.
+     * <p>
+     * The main thread may hold any lock of the server while it waits for this one, for example that of the plugin manager.
+     * So whoever holds it must not call anything that waits for the main thread or for such a lock, see {@link #onMain}.
      */
-    private final Object lock = new Object();
-    private boolean closed = false;
+    private final ReentrantLock lock = new ReentrantLock();
+    /** Nobody waits longer than that for a model. A mistake then costs a warning and not the server. */
+    static final long PATIENCE_MILLIS = 1000;
+    private volatile boolean closed = false;
+    private volatile Runnable lastChange;
     private final int resetTimer = 20 * 60;
     private int counter = ThreadLocalRandom.current().nextInt(20 * 60);
 
@@ -125,26 +135,72 @@ public class SkeletonWatchers implements Listener {
         return !clientResets.getOrDefault(viewer, 0).equals(shownAt.get(viewer));
     }
 
-    /** Does nothing anymore once the model is removed. */
-    public void exclusively(Runnable change) {
-        PacketBatch.together(() -> {
-            synchronized (lock) {
-                if (closed) return;
+    /**
+     * Does nothing anymore once the model is removed.
+     *
+     * @return false if another thread does not let go of the model, so that nothing was changed
+     */
+    public boolean exclusively(Runnable change) {
+        if (!acquire()) return false;
+        try {
+            PacketBatch.together(() -> {
                 try {
-                    change.run();
+                    if (!closed) change.run();
                 } finally {
-                    PacketBatch.flush();
+                    try {
+                        finish();
+                    } finally {
+                        PacketBatch.flush();
+                    }
                 }
-            }
-        });
+            });
+        } finally {
+            lock.unlock();
+        }
+        // Somebody may have given up between finish() and unlock()
+        if (lastChange != null && !closed && !lock.isHeldByCurrentThread()) exclusively(() -> { });
+        return true;
     }
 
-    /** The last change. Nobody gets to see the model after it. */
+    private boolean acquire() {
+        try {
+            if (lock.tryLock(PATIENCE_MILLIS, TimeUnit.MILLISECONDS)) return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            if (lock.tryLock()) return true;
+        }
+        System.err.println("Daedalus: " + Thread.currentThread().getName() + " gave up on a model, as another thread does not let go of it: " + lock);
+        return false;
+    }
+
+    /** The last change. Nobody gets to see the model after it. If another thread is busy with the model for too long, that one does it. */
     void close(Runnable change) {
-        exclusively(() -> {
-            closed = true;
-            change.run();
-        });
+        lastChange = change;
+        exclusively(() -> { });
+    }
+
+    private void finish() {
+        if (closed || lastChange == null || lock.getHoldCount() > 1) return;
+        closed = true;
+        lastChange.run();
+    }
+
+    /**
+     * For what only the main thread may do or what waits for it, such as reading blocks. The threads of the clock leave it to
+     * the next tick, as they must not wait while they hold the model.
+     */
+    private void onMain(UUID viewer, boolean shown, Runnable action) {
+        if (Bukkit.isPrimaryThread()) {
+            action.run();
+            return;
+        }
+        try {
+            Bukkit.getScheduler().runTask(MetadataHandler.PLUGIN, () -> {
+                if (viewers.contains(viewer) == shown) action.run();
+            });
+        } catch (IllegalPluginAccessException ignored) {
+            // The server stops
+        }
     }
 
     private void updateWatcherList() {
@@ -219,14 +275,15 @@ public class SkeletonWatchers implements Listener {
 
     private void displayTo(Player player) {
         boolean isBedrock = BedrockChecker.isBedrock(player);
-        if (isBedrock && !DefaultConfig.sendCustomModelsToBedrockClients && skeleton.getModeledEntity().getUnderlyingEntity() != null)
-            player.showEntity(MetadataHandler.PLUGIN, skeleton.getModeledEntity().getUnderlyingEntity());
+        Entity entity = skeleton.getModeledEntity().getUnderlyingEntity();
+        if (isBedrock && !DefaultConfig.sendCustomModelsToBedrockClients && entity != null)
+            onMain(player.getUniqueId(), true, () -> player.showEntity(MetadataHandler.PLUGIN, entity));
         // Read before the packets are sent. A respawn in between shows the model once more.
         shownAt.put(player.getUniqueId(), clientResets.getOrDefault(player.getUniqueId(), 0));
         viewers.add(player.getUniqueId());
         skeleton.getBones().forEach(bone -> bone.displayTo(player));
         if (skeleton.getModeledEntity() instanceof PropEntity propEntity)
-            propEntity.showFakePropBlocksToPlayer(player);
+            onMain(player.getUniqueId(), true, () -> propEntity.showFakePropBlocksToPlayer(player));
     }
 
     private void hideFrom(UUID uuid) {
@@ -239,10 +296,11 @@ public class SkeletonWatchers implements Listener {
         }
         skeleton.getBones().forEach(bone -> bone.hideFrom(uuid));
         if (!player.isValid()) return;
-        if (BedrockChecker.isBedrock(player) && !DefaultConfig.sendCustomModelsToBedrockClients && skeleton.getModeledEntity().getUnderlyingEntity() != null)
-            player.hideEntity(MetadataHandler.PLUGIN, skeleton.getModeledEntity().getUnderlyingEntity());
+        Entity entity = skeleton.getModeledEntity().getUnderlyingEntity();
+        if (BedrockChecker.isBedrock(player) && !DefaultConfig.sendCustomModelsToBedrockClients && entity != null)
+            onMain(uuid, false, () -> player.hideEntity(MetadataHandler.PLUGIN, entity));
         if (skeleton.getModeledEntity() instanceof PropEntity propEntity)
-            propEntity.showRealBlocksToPlayer(player);
+            onMain(uuid, false, () -> propEntity.showRealBlocksToPlayer(player));
     }
 
     public void sendPackets(Bone bone) {

@@ -7,6 +7,8 @@ public class ModeledEntitiesClock {
 
     public static ParallelModeledEntityTicker ticker = null;
 
+    private static volatile boolean stuck = false;
+
     private ModeledEntitiesClock() {
     }
 
@@ -15,6 +17,7 @@ public class ModeledEntitiesClock {
             return;
         }
         System.out.println("Starting Daedalus with " + THREAD_COUNT + " worker threads.");
+        stuck = false;
         ticker = new ParallelModeledEntityTicker(THREAD_COUNT);
 
         for (ModeledEntity entity : ModeledEntity.getLoadedModeledEntities()) {
@@ -35,8 +38,14 @@ public class ModeledEntitiesClock {
     public static void shutdown() {
         if (ticker != null) {
             System.out.println("Shutting down Daedalus ticking...");
-            ticker.shutdown();
+            stuck = !ticker.shutdown();
             ticker = null;
+            if (stuck) System.err.println("The threads of Daedalus did not stop. The displays of all models are left to the clients.");
         }
+    }
+
+    /** Whether a thread is still busy with a model although the clock was shut down. It may never let go of it. */
+    public static boolean isStuck() {
+        return stuck;
     }
 }

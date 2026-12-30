@@ -168,7 +168,12 @@ public class ParallelModeledEntityTicker {
         }
     }
 
-    public void shutdown() {
+    /**
+     * Takes no longer than a few seconds.
+     *
+     * @return whether all threads have stopped
+     */
+    public boolean shutdown() {
         if (dispatcherTask != null) dispatcherTask.cancel(false);
         if (rebalanceTask != null) rebalanceTask.cancel(false);
 
@@ -176,13 +181,17 @@ public class ParallelModeledEntityTicker {
         scheduler.shutdown();
         workerPool.shutdown();
         try {
-            if (!workerPool.awaitTermination(5, TimeUnit.SECONDS)) workerPool.shutdownNow();
+            if (!workerPool.awaitTermination(2, TimeUnit.SECONDS)) {
+                workerPool.shutdownNow();
+                workerPool.awaitTermination(1, TimeUnit.SECONDS);
+            }
             if (!scheduler.awaitTermination(1, TimeUnit.SECONDS)) scheduler.shutdownNow();
         } catch (InterruptedException e) {
             workerPool.shutdownNow();
             scheduler.shutdownNow();
             Thread.currentThread().interrupt();
         }
+        return workerPool.isTerminated();
     }
 
     public int getPendingCount() {

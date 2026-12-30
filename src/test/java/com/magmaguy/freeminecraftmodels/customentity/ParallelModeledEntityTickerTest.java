@@ -180,4 +180,29 @@ class ParallelModeledEntityTickerTest {
         ticker.dispatchWork();
         assertTickedOnce(ticks);
     }
+
+    @Test
+    void stoppingDoesNotWaitForeverForAModel() throws InterruptedException {
+        CountDownLatch busy = new CountDownLatch(1), release = new CountDownLatch(1);
+        ParallelModeledEntityTicker stopped = new ParallelModeledEntityTicker(1);
+        stopped.registerNewEntity(model(() -> {
+            busy.countDown();
+            // Like a thread that waits for a monitor, it does not care about being interrupted
+            while (release.getCount() > 0) Thread.onSpinWait();
+        }));
+        stopped.dispatchWork();
+        assertTrue(busy.await(5, TimeUnit.SECONDS));
+        long start = System.nanoTime();
+        assertFalse(stopped.shutdown());
+        assertTrue(System.nanoTime() - start < TimeUnit.SECONDS.toNanos(10));
+        release.countDown();
+    }
+
+    @Test
+    void stoppingTellsThatAllThreadsAreDone() {
+        ParallelModeledEntityTicker stopped = new ParallelModeledEntityTicker(2);
+        stopped.registerNewEntity(model(() -> { }));
+        stopped.dispatchWork();
+        assertTrue(stopped.shutdown());
+    }
 }

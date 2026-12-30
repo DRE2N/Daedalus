@@ -18,6 +18,7 @@ import com.magmaguy.freeminecraftmodels.props.AnimatedProps;
 import com.magmaguy.freeminecraftmodels.props.BlockProps;
 import com.magmaguy.freeminecraftmodels.props.PropCommand;
 import com.magmaguy.freeminecraftmodels.props.PropEditor;
+import com.magmaguy.freeminecraftmodels.thirdparty.BedrockChecker;
 import com.magmaguy.freeminecraftmodels.utils.DataMappings;
 import de.erethon.bedrock.chat.MessageUtil;
 import de.erethon.bedrock.plugin.EPlugin;
@@ -62,6 +63,8 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
         ModelsFolder.initializeConfig();
         Bukkit.getPluginManager().registerEvents(mounts, this);
         Bukkit.getScheduler().runTaskTimer(this, mounts, 1, 1);
+        BedrockChecker.update();
+        Bukkit.getPluginManager().registerEvents(new BedrockChecker(), this);
         Bukkit.getPluginManager().registerEvents(new ModeledEntityEvents(), this);
         Bukkit.getPluginManager().registerEvents(new OBBHitDetection(), this);
         Bukkit.getPluginManager().registerEvents(new PropEntity.PropEntityEvents(), this);
@@ -98,12 +101,13 @@ public final class Daedalus extends EPlugin implements CommandExecutor {
 
     @Override
     public void onDisable() {
+        // First, so that no other thread holds a model anymore. All plugins after this one and the worlds wait for us
+        ModeledEntitiesClock.shutdown();
         mounts.shutdown();
         propEditor.shutdown();
         BlockProps.shutdown();
         FileModelConverter.shutdown();
         ModeledEntity.shutdown();
-        ModeledEntitiesClock.shutdown();
         OBBHitDetection.shutdown();
         Bukkit.getServer().getScheduler().cancelTasks(MetadataHandler.PLUGIN);
         HandlerList.unregisterAll(MetadataHandler.PLUGIN);

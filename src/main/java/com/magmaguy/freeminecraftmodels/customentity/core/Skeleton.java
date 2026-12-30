@@ -1,6 +1,7 @@
 package com.magmaguy.freeminecraftmodels.customentity.core;
 
 import com.magmaguy.freeminecraftmodels.config.DefaultConfig;
+import com.magmaguy.freeminecraftmodels.customentity.ModeledEntitiesClock;
 import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
 import com.magmaguy.freeminecraftmodels.dataconverter.BoneBlueprint;
 import com.magmaguy.freeminecraftmodels.dataconverter.SkeletonBlueprint;
@@ -121,6 +122,8 @@ public class Skeleton {
     }
 
     public void remove() {
+        // Whatever that thread holds, waiting for it would keep the server from saving
+        if (ModeledEntitiesClock.isStuck()) return;
         skeletonWatchers.close(() -> boneMap.values().forEach(Bone::remove));
     }
 
@@ -169,7 +172,8 @@ public class Skeleton {
         // Before the watchers, so that a bone hidden from the start is never seen
         if (visibilityChanged) {
             visibilityChanged = false;
-            skeletonWatchers.exclusively(() -> boneMap.values().forEach(bone -> bone.applyVisibility(skeletonWatchers)));
+            if (!skeletonWatchers.exclusively(() -> boneMap.values().forEach(bone -> bone.applyVisibility(skeletonWatchers))))
+                visibilityChanged = true;
         }
         // The owner of a model is the main thread, which has no time to look for walls. The clock does that, see watch()
         if (!modeledEntity.isTickedByOwner()) skeletonWatchers.tick();
