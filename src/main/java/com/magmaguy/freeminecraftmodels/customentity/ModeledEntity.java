@@ -13,6 +13,7 @@ import com.magmaguy.freeminecraftmodels.customentity.core.components.Interaction
 import com.magmaguy.freeminecraftmodels.dataconverter.BoneBlueprint;
 import com.magmaguy.freeminecraftmodels.dataconverter.FileModelConverter;
 import com.magmaguy.freeminecraftmodels.dataconverter.SkeletonBlueprint;
+import com.magmaguy.freeminecraftmodels.packets.PacketBatch;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -36,7 +37,7 @@ public class ModeledEntity {
     static final Set<ModeledEntity> loadedModeledEntities = ConcurrentHashMap.newKeySet();
     private final String entityID;
     private final String name = "default";
-    private Location spawnLocation = null;
+    private volatile Location spawnLocation = null;
     private final List<TextDisplay> nametags = new ArrayList<>();
     private final Location lastSeenLocation;
     protected int tickCounter = 0;
@@ -45,19 +46,19 @@ public class ModeledEntity {
      * This is set to true when the entity is in the process of getting removed with a death animation.
      */
 
-    private boolean isDying = false;
+    private volatile boolean isDying = false;
     private SkeletonBlueprint skeletonBlueprint = null;
     private Skeleton skeleton;
-    private boolean markForRemoval = false;
-    private boolean isRemoved = false;
-    private double scaleModifier = 1.0;
+    private volatile boolean markForRemoval = false;
+    private volatile boolean isRemoved = false;
+    private volatile double scaleModifier = 1.0;
     private volatile boolean tickedByOwner = false;
     private volatile boolean intangible = false;
     private volatile boolean upsideDown = false;
     private volatile Quaternionfc rotation = null;
     // Collision detection properties
 
-    protected Entity underlyingEntity = null;
+    protected volatile Entity underlyingEntity = null;
     private Component displayName = null;
 
     private final InteractionComponent interactionComponent = new InteractionComponent(this);
@@ -250,7 +251,7 @@ public class ModeledEntity {
             return;
         }
         if (isRemoved || getLocation() == null) return;
-        getSkeleton().tick();
+        PacketBatch.together(() -> getSkeleton().tick());
         hitboxComponent.tick(tickCounter);
         animationComponent.tick();
         tickCounter++;
@@ -269,8 +270,10 @@ public class ModeledEntity {
     }
 
     public void remove() {
-        if (isRemoved) {
-            return;
+        synchronized (this) {
+            // The end of a death animation and the main thread can get here at once
+            if (isRemoved) return;
+            isRemoved = true;
         }
 
         // Clear callbacks when removing
@@ -281,7 +284,6 @@ public class ModeledEntity {
                 (!(this instanceof PropEntity) ||
                         this instanceof PropEntity propEntity && !propEntity.isPersistent()))
                 removeUnderlyingEntity();
-        isRemoved = true;
     }
 
     /** A model can end on a thread of the clock, but entities belong to the main one. */
@@ -301,12 +303,15 @@ public class ModeledEntity {
     }
 
     public World getWorld() {
+        // Read once, as the main thread can take the entity away in between
+        Entity underlyingEntity = this.underlyingEntity;
         if (underlyingEntity == null && spawnLocation == null) return null;
         if (underlyingEntity != null) return underlyingEntity.getWorld();
         return spawnLocation.getWorld();
     }
 
     public Location getLocation() {
+        Entity underlyingEntity = this.underlyingEntity;
         if (underlyingEntity != null) return underlyingEntity.getLocation();
         if (spawnLocation != null) return spawnLocation.clone();
         return null;

@@ -146,6 +146,13 @@ public class Bone {
             boneTransforms.getPacketDisplayEntity().hideFrom(player);
     }
 
+    /** Somebody who has left the server does not count as a viewer anymore. */
+    void forget(UUID player) {
+        if (boneTransforms.getPacketTextDisplayEntity() != null) boneTransforms.getPacketTextDisplayEntity().forget(player);
+        if (boneTransforms.getPacketArmorStandEntity() != null) boneTransforms.getPacketArmorStandEntity().forget(player);
+        if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().forget(player);
+    }
+
     public void setHorseLeatherArmorColor(Color color) {
         // Bedrock support would colour the armor stand here
         if (boneTransforms.getPacketDisplayEntity() != null)
@@ -178,7 +185,6 @@ public class Bone {
         if (boneTransforms.getPacketDisplayEntity() != null) {
             boneTransforms.getPacketDisplayEntity().teleport(boneTransforms.getDisplayEntityTargetLocation());
         }
-        skeleton.getSkeletonWatchers().resync(true);
     }
 
     // Getters

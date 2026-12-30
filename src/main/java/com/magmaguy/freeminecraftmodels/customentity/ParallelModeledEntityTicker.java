@@ -1,5 +1,7 @@
 package com.magmaguy.freeminecraftmodels.customentity;
 
+import com.magmaguy.freeminecraftmodels.packets.PacketBatch;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -95,7 +97,7 @@ public class ParallelModeledEntityTicker {
                 final List<ModeledEntity> partition = partitions.get(i);
                 // A slow pass skips ticks instead of being overtaken by the next one
                 if (partition.isEmpty() || isRunning(i)) continue;
-                passes[i] = workerPool.submit(() -> partition.forEach(this::tick));
+                passes[i] = workerPool.submit(() -> tick(partition));
             }
         } finally {
             rebalanceLock.unlock();
@@ -104,6 +106,17 @@ public class ParallelModeledEntityTicker {
 
     private boolean isRunning(int partitionIndex) {
         return passes[partitionIndex] != null && !passes[partitionIndex].isDone();
+    }
+
+    /** Every player gets the changes of all models in here at once. */
+    private void tick(List<ModeledEntity> partition) {
+        try {
+            PacketBatch.together(() -> partition.forEach(this::tick));
+        } catch (Throwable t) {
+            if (!failureReported.compareAndSet(false, true)) return;
+            System.err.println("Error while sending the changes of models");
+            t.printStackTrace();
+        }
     }
 
     /** One broken model must not stop the ones after it. */

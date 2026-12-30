@@ -17,10 +17,13 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class VFXEntity extends ModeledEntity {
-    private static final HashMap<UUID, VFXEntity> vfxEntities = new HashMap<>();
+    /** Added by the main thread and also removed by the threads of the clock. */
+    private static final Map<UUID, VFXEntity> vfxEntities = new ConcurrentHashMap<>();
     private LivingEntity mountedEntity = null;
     private boolean isMounted = false;
 
@@ -92,7 +95,7 @@ public class VFXEntity extends ModeledEntity {
         List<Player> nearbyPlayers = new ArrayList<>();
         for (Player player : mountedEntity.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(mountedEntity.getLocation()) < 4096) { // 64 block radius
-                getSkeleton().getBones().forEach(bone -> bone.displayTo(player));
+                getSkeleton().getSkeletonWatchers().exclusively(() -> getSkeleton().getBones().forEach(bone -> bone.displayTo(player)));
                 nearbyPlayers.add(player);
             }
         }
@@ -190,9 +193,9 @@ public class VFXEntity extends ModeledEntity {
     /**
      * Gets all active skill entities.
      *
-     * @return HashMap of all skill entities
+     * @return a copy that belongs to the caller
      */
     public static HashMap<UUID, VFXEntity> getVfxEntities() {
-        return vfxEntities;
+        return new HashMap<>(vfxEntities);
     }
 }

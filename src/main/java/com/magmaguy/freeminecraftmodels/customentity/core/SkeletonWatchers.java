@@ -3,6 +3,7 @@ package com.magmaguy.freeminecraftmodels.customentity.core;
 import com.magmaguy.freeminecraftmodels.MetadataHandler;
 import com.magmaguy.freeminecraftmodels.config.DefaultConfig;
 import com.magmaguy.freeminecraftmodels.customentity.PropEntity;
+import com.magmaguy.freeminecraftmodels.packets.PacketBatch;
 import com.magmaguy.freeminecraftmodels.thirdparty.BedrockChecker;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
@@ -29,9 +30,12 @@ public class SkeletonWatchers implements Listener {
         return new HashSet<>(viewers);
     }
 
-    // Reused collections to avoid constant reallocation
-    private final List<UUID> newPlayers = new ArrayList<>();
-    private final List<UUID> toRemove = new ArrayList<>();
+    /**
+     * Held while somebody gets to see the model or loses it, until the packets for it are sent. Otherwise a thread could
+     * bring back what another one has just removed. Always taken before the one of a bone.
+     */
+    private final Object lock = new Object();
+    private boolean closed = false;
     private final int resetTimer = 20 * 60;
     private int counter = ThreadLocalRandom.current().nextInt(20 * 60);
 
@@ -82,14 +86,13 @@ public class SkeletonWatchers implements Listener {
             counter = 0;
 
             // do the actual hide/display
-            Set<UUID> tempViewers = Collections.synchronizedSet(new HashSet<>(viewers));
-            tempViewers.forEach(viewer -> {
+            exclusively(() -> getViewers().forEach(viewer -> {
                 hideFrom(viewer);
                 Player p = Bukkit.getPlayer(viewer);
                 if (p != null) {
                     displayTo(p);
                 }
-            });
+            }));
         }
     }
 
@@ -104,36 +107,58 @@ public class SkeletonWatchers implements Listener {
         return !clientResets.getOrDefault(viewer, 0).equals(shownAt.get(viewer));
     }
 
-    private void updateWatcherList() {
-        if (skeleton.getCurrentLocation() == null) return;
+    /** Does nothing anymore once the model is removed. */
+    public void exclusively(Runnable change) {
+        PacketBatch.together(() -> {
+            synchronized (lock) {
+                if (closed) return;
+                try {
+                    change.run();
+                } finally {
+                    PacketBatch.flush();
+                }
+            }
+        });
+    }
 
-        // Clear reused collections instead of creating new ones
-        newPlayers.clear();
-        toRemove.clear();
+    /** The last change. Nobody gets to see the model after it. */
+    void close(Runnable change) {
+        exclusively(() -> {
+            closed = true;
+            change.run();
+        });
+    }
+
+    private void updateWatcherList() {
+        Location location = skeleton.getCurrentLocation();
+        if (location == null) return;
 
         double sightCheckDistanceMin = Math.pow(MIN_VIEW_DISTANCE, 2);
         double maxViewDistanceSquared = Math.pow(skeleton.getModeledEntity().getViewDistance(), 2);
-
-        for (Player player : skeleton.getCurrentLocation().getWorld().getPlayers()) {
+        // Looking for walls takes a while, so nobody has to wait for that
+        Map<UUID, Player> watching = new HashMap<>();
+        for (Player player : location.getWorld().getPlayers()) {
             if (!skeleton.getModeledEntity().isShownTo(player)) continue;
-            double distance = player.getLocation().distanceSquared(skeleton.getCurrentLocation());
-
+            double distance = player.getLocation().distanceSquared(location);
             if (distance < sightCheckDistanceMin ||
                     distance < maxViewDistanceSquared && isModelInSight(player)) {
-                newPlayers.add(player.getUniqueId());
-                if (!viewers.contains(player.getUniqueId()) || hasForgotten(player.getUniqueId())) displayTo(player);
+                watching.put(player.getUniqueId(), player);
             }
         }
+        if (isUpToDate(watching.keySet())) return;
 
-        for (UUID viewer : viewers) {
-            if (!newPlayers.contains(viewer)) {
-                toRemove.add(viewer);
+        exclusively(() -> {
+            watching.forEach((id, player) -> {
+                if (!viewers.contains(id) || hasForgotten(id)) displayTo(player);
+            });
+            for (UUID viewer : viewers) {
+                if (!watching.containsKey(viewer)) hideFrom(viewer);
             }
-        }
+        });
+    }
 
-        toRemove.forEach(viewers::remove);
-        toRemove.forEach(shownAt::remove);
-        toRemove.forEach(this::hideFrom);
+    private boolean isUpToDate(Set<UUID> watching) {
+        return watching.equals(viewers) && watching.stream().noneMatch(this::hasForgotten);
     }
 
     /**
@@ -207,13 +232,17 @@ public class SkeletonWatchers implements Listener {
     }
 
     private void hideFrom(UUID uuid) {
-        boolean isBedrock = BedrockChecker.isBedrock(Bukkit.getPlayer(uuid));
-        Player player = Bukkit.getPlayer(uuid);
-        if (player == null || !player.isValid()) return;
-        if (isBedrock && !DefaultConfig.sendCustomModelsToBedrockClients && skeleton.getModeledEntity().getUnderlyingEntity() != null)
-            player.hideEntity(MetadataHandler.PLUGIN, skeleton.getModeledEntity().getUnderlyingEntity());
         viewers.remove(uuid);
+        shownAt.remove(uuid);
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null) {
+            skeleton.getBones().forEach(bone -> bone.forget(uuid));
+            return;
+        }
         skeleton.getBones().forEach(bone -> bone.hideFrom(uuid));
+        if (!player.isValid()) return;
+        if (BedrockChecker.isBedrock(player) && !DefaultConfig.sendCustomModelsToBedrockClients && skeleton.getModeledEntity().getUnderlyingEntity() != null)
+            player.hideEntity(MetadataHandler.PLUGIN, skeleton.getModeledEntity().getUnderlyingEntity());
         if (skeleton.getModeledEntity() instanceof PropEntity propEntity)
             propEntity.showRealBlocksToPlayer(player);
     }

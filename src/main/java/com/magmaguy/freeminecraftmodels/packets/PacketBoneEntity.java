@@ -39,7 +39,7 @@ public class PacketBoneEntity extends PacketEntity {
         resendEntityDataForAll();
     }
 
-    public void setHorseLeatherArmorColor(Color color) {
+    public synchronized void setHorseLeatherArmorColor(Color color) {
         item = item.copy();
         item.set(DataComponents.DYED_COLOR, new DyedItemColor(color.asRGB()));
         synchedEntityData.set(DataAccessors.itemDisplay_itemStackData, item);

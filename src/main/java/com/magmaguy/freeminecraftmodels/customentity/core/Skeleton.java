@@ -3,6 +3,7 @@ package com.magmaguy.freeminecraftmodels.customentity.core;
 import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
 import com.magmaguy.freeminecraftmodels.dataconverter.BoneBlueprint;
 import com.magmaguy.freeminecraftmodels.dataconverter.SkeletonBlueprint;
+import com.magmaguy.freeminecraftmodels.packets.PacketBatch;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -59,7 +60,7 @@ public class Skeleton {
     }
 
     public void remove() {
-        boneMap.values().forEach(Bone::remove);
+        skeletonWatchers.close(() -> boneMap.values().forEach(Bone::remove));
     }
 
     public List<Bone> getNametags() {
@@ -104,7 +105,7 @@ public class Skeleton {
         // Before the watchers, so that a bone hidden from the start is never seen
         if (visibilityChanged) {
             visibilityChanged = false;
-            boneMap.values().forEach(bone -> bone.applyVisibility(skeletonWatchers));
+            skeletonWatchers.exclusively(() -> boneMap.values().forEach(bone -> bone.applyVisibility(skeletonWatchers)));
         }
         skeletonWatchers.tick();
 
@@ -157,7 +158,10 @@ public class Skeleton {
     }
 
     public void teleport() {
-        rootBone.teleport();
+        PacketBatch.together(() -> {
+            rootBone.teleport();
+            skeletonWatchers.resync(true);
+        });
     }
 
     // Getters and Setters

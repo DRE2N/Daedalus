@@ -41,7 +41,7 @@ public class PacketEntity {
     /** Players join on the main thread while the model moves on its own. */
     protected Set<ServerPlayer> viewers = ConcurrentHashMap.newKeySet();
     protected SynchedEntityData synchedEntityData;
-    protected boolean isRemoved = false;
+    protected volatile boolean isRemoved = false;
     protected EntityDataAccessor<Byte> sharedFlags;
 
     private static final double STILL = 1.0E-4;
@@ -70,7 +70,10 @@ public class PacketEntity {
         addNewViewer(((CraftPlayer) player).getHandle());
     }
 
-    public void addNewViewer(ServerPlayer serverPlayer) {
+    public synchronized void addNewViewer(ServerPlayer serverPlayer) {
+        if (isRemoved) return;
+        // Somebody who was here before a relog
+        viewers.removeIf(viewer -> viewer != serverPlayer && viewer.getUUID().equals(serverPlayer.getUUID()));
         viewers.add(serverPlayer);
         ClientboundAddEntityPacket addEntityPacket = new ClientboundAddEntityPacket(entityId, uuid, x, y, z, pitch, yaw, entityType, 0, Vec3.ZERO, 0);
         ClientboundSetEntityDataPacket entityDataPacket = null;
@@ -79,37 +82,43 @@ public class PacketEntity {
         }
         if (entityDataPacket != null) {
             ClientboundBundlePacket bundlePacket = new ClientboundBundlePacket(List.of(addEntityPacket, entityDataPacket));
-            serverPlayer.connection.send(bundlePacket);
+            PacketBatch.send(serverPlayer, bundlePacket);
             return;
         }
         ClientboundBundlePacket bundlePacket = new ClientboundBundlePacket(List.of(addEntityPacket));
-        serverPlayer.connection.send(bundlePacket);
+        PacketBatch.send(serverPlayer, bundlePacket);
     }
 
     public void hideFrom(Player player) {
         removeViewer(((CraftPlayer) player).getHandle());
     }
 
-    public void removeViewer(ServerPlayer serverPlayer) {
+    public synchronized void removeViewer(ServerPlayer serverPlayer) {
         ClientboundRemoveEntitiesPacket removeEntityPacket = new ClientboundRemoveEntitiesPacket(entityId);
-        serverPlayer.connection.send(removeEntityPacket);
+        PacketBatch.send(serverPlayer, removeEntityPacket);
         viewers.remove(serverPlayer);
+    }
+
+    /** Somebody who has left needs no packets anymore. They would pile up in the closed connection. */
+    public void forget(UUID player) {
+        viewers.removeIf(viewer -> viewer.getUUID().equals(player));
     }
 
     public void hideFromAll() {
         viewers.forEach(this::removeViewer);
     }
 
-    public void remove() {
+    public synchronized void remove() {
+        if (isRemoved) return;
         isRemoved = true;
         ClientboundRemoveEntitiesPacket removeEntityPacket = new ClientboundRemoveEntitiesPacket(entityId);
         sendPacketToAllViewers(removeEntityPacket);
     }
 
-    public void resendEntityData(ServerPlayer serverPlayer) {
+    public synchronized void resendEntityData(ServerPlayer serverPlayer) {
         if (synchedEntityData != null) {
             ClientboundSetEntityDataPacket entityDataPacket = new ClientboundSetEntityDataPacket(entityId, synchedEntityData.packAll());
-            serverPlayer.connection.send(entityDataPacket);
+            PacketBatch.send(serverPlayer, entityDataPacket);
         }
     }
 
@@ -120,7 +129,7 @@ public class PacketEntity {
     }
 
     /** Tells the viewers only what has changed since the last time. */
-    protected void sendChangedData() {
+    protected synchronized void sendChangedData() {
         List<SynchedEntityData.DataValue<?>> changes = synchedEntityData.packDirty();
         if (changes != null) sendPacketToAllViewers(new ClientboundSetEntityDataPacket(entityId, changes));
     }
@@ -129,7 +138,7 @@ public class PacketEntity {
         return !viewers.isEmpty();
     }
 
-    protected void setSharedFlag(int flag, boolean set) {
+    protected synchronized void setSharedFlag(int flag, boolean set) {
         byte b = synchedEntityData.get(sharedFlags);
         if (set) {
             synchedEntityData.set(sharedFlags, (byte)(b | 1 << flag));
@@ -144,7 +153,7 @@ public class PacketEntity {
         this.pitch = location.getPitch();
     }
 
-    public void teleport(double x, double y, double z) {
+    public synchronized void teleport(double x, double y, double z) {
         if (sentPosition && Math.abs(this.x - x) < STILL && Math.abs(this.y - y) < STILL && Math.abs(this.z - z) < STILL) return;
         sentPosition = true;
         this.x = x;
@@ -162,7 +171,7 @@ public class PacketEntity {
 
     private void sendPacketToAllViewers(Packet<?> packet) {
         for (ServerPlayer viewer : viewers) {
-            viewer.connection.send(packet);
+            PacketBatch.send(viewer, packet);
         }
     }
 
@@ -213,7 +222,7 @@ public class PacketEntity {
         return new Transformation(nms.translation(), nms.leftRotation(), nms.scale(), nms.rightRotation());
     }
 
-    protected void setTransformation(Transformation transformation) {
+    protected synchronized void setTransformation(Transformation transformation) {
         synchedEntityData.set(DataAccessors.display_translationData, transformation.translation());
         synchedEntityData.set(DataAccessors.display_leftRotationData, transformation.leftRotation());
         synchedEntityData.set(DataAccessors.display_rightRotationData, transformation.rightRotation());
