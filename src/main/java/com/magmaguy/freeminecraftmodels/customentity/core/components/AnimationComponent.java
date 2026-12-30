@@ -113,12 +113,9 @@ public class AnimationComponent {
         if (fileModelConverter.getAnimationsBlueprint() != null) {
             try {
                 animationManager = new AnimationManager(modeledEntity, fileModelConverter.getAnimationsBlueprint());
-                Daedalus.log("Initialized AnimationManager for entityID: " + modeledEntity.getEntityID() + " with " + fileModelConverter.getAnimationsBlueprint().getAnimations().size() + " animations.");
             } catch (Exception e) {
                 Daedalus.log("Failed to initialize AnimationManager for entityID: " + modeledEntity.getEntityID() + ". Error: " + e.getMessage());
             }
-        } else {
-            Daedalus.log("No AnimationsBlueprint found for entityID: " + modeledEntity.getEntityID() + ". AnimationManager not initialized.");
         }
     }
 
