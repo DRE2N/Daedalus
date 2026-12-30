@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class ModeledEntity {
@@ -566,6 +567,11 @@ public class ModeledEntity {
      */
     public static HashSet<ModeledEntity> getLoadedModeledEntities() {
         return new HashSet<>(loadedModeledEntities);
+    }
+
+    /** Goes through all loaded models without a copy. Some may come or go meanwhile. */
+    public static void forEachLoaded(Consumer<ModeledEntity> action) {
+        loadedModeledEntities.forEach(action);
     }
 
     public Entity getUnderlyingEntity() {

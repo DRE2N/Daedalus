@@ -1,12 +1,12 @@
 package com.magmaguy.freeminecraftmodels.customentity.core;
 
 import com.magmaguy.freeminecraftmodels.MetadataHandler;
-import com.magmaguy.freeminecraftmodels.api.ModeledEntityManager;
 import com.magmaguy.freeminecraftmodels.config.DefaultConfig;
 import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
 import com.magmaguy.freeminecraftmodels.customentity.PropEntity;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -17,7 +17,6 @@ import org.joml.Matrix3d;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
-import java.util.HashSet;
 import java.util.Optional;
 
 /**
@@ -52,6 +51,7 @@ public class OrientedBoundingBox {
     // Reusable vectors for ray intersection
     private final Vector3d localOriginCache = new Vector3d();
     private final Vector3d localDirCache = new Vector3d();
+    private static final double MARGIN = 1;
     private final double height;
     // Current scale modifier
     private double scaleModifier = 1.0;
@@ -198,41 +198,31 @@ public class OrientedBoundingBox {
     public static Optional<ModeledEntity> raytraceFromPoint(
             String worldName, Location location, float maxDistance) {
 
-        // Get all modeled entities
-        HashSet<ModeledEntity> entities = ModeledEntityManager.getAllEntities();
+        Vector direction = location.getDirection();
+        ClosestHit closest = new ClosestHit(maxDistance);
+        ModeledEntity.forEachLoaded(entity -> {
+            if (entity.isIntangible()) return;
+            World world = entity.getWorld();
+            if (world == null || !world.getName().equals(worldName)) return;
 
-        // Filter entities to only include those in the same world
-        entities.removeIf(entity -> entity.isIntangible() || entity.getWorld() == null ||
-                !entity.getWorld().getName().equals(worldName));
-
-        if (entities.isEmpty()) {
-            return Optional.empty();
-        }
-
-        // Variables to track the closest hit
-        ModeledEntity closestEntity = null;
-        double closestDistance = maxDistance;
-
-        // Check each entity for intersection
-        for (ModeledEntity entity : entities) {
-            // Get a fresh OBB for the entity every time
-            OrientedBoundingBox obb = entity.getHitboxComponent().getObbHitbox();
-
-            // Check for ray intersection
-            double distance = obb.rayIntersection(location, maxDistance);
-
+            double distance = entity.getHitboxComponent().getObbHitbox().rayIntersection(location, direction, maxDistance);
+            int reach = entity instanceof PropEntity ? DefaultConfig.maxInteractionAndAttackDistanceForProps : DefaultConfig.maxInteractionAndAttackDistanceForLivingEntities;
             // If there's an intersection and it's closer than any previous hit
-            if (distance > 0 && distance < closestDistance) {
-                if (entity instanceof PropEntity && distance > DefaultConfig.maxInteractionAndAttackDistanceForProps)
-                    continue;
-                else if (!(entity instanceof PropEntity) && distance > DefaultConfig.maxInteractionAndAttackDistanceForLivingEntities)
-                    continue;
-                closestEntity = entity;
-                closestDistance = distance;
+            if (distance > 0 && distance <= reach && distance < closest.distance) {
+                closest.entity = entity;
+                closest.distance = distance;
             }
-        }
+        });
+        return Optional.ofNullable(closest.entity);
+    }
 
-        return Optional.ofNullable(closestEntity);
+    private static final class ClosestHit {
+        private ModeledEntity entity = null;
+        private double distance;
+
+        private ClosestHit(double distance) {
+            this.distance = distance;
+        }
     }
 
     /**
@@ -397,7 +387,31 @@ public class OrientedBoundingBox {
      * @param maxDistance The maximum distance to check
      * @return The distance to the intersection point, or -1 if no intersection
      */
-    public synchronized double rayIntersection(Location eyeLocation, double maxDistance) {
+    public double rayIntersection(Location eyeLocation, double maxDistance) {
+        return rayIntersection(eyeLocation, eyeLocation.getDirection(), maxDistance);
+    }
+
+    /**
+     * Whether a ray may hit, for a fraction of the cost. Takes the box as a ball with some space around it, as its scale is
+     * only as fresh as the last {@link #update(Location)}.
+     */
+    private boolean isNear(Location origin, Vector direction, double maxDistance) {
+        double x = center.x - origin.getX(), y = center.y - origin.getY(), z = center.z - origin.getZ();
+        double radius = halfExtents.length() + MARGIN;
+        double distance = x * x + y * y + z * z;
+        if (distance > (maxDistance + radius) * (maxDistance + radius)) return false;
+        double along = x * direction.getX() + y * direction.getY() + z * direction.getZ();
+        return along > -radius && distance - along * along < radius * radius;
+    }
+
+    /** How far away from the place where it stands a point of the box can be. */
+    synchronized double getReach() {
+        return halfExtents.length() + halfExtents.y + MARGIN;
+    }
+
+    /** @param dir how far the ray gets per block, so its length is 1 */
+    public synchronized double rayIntersection(Location eyeLocation, Vector dir, double maxDistance) {
+        if (!isNear(eyeLocation, dir, maxDistance)) return -1;
         // Ensure scale and inverse rotation are up to date
         updateScale();
         updateHalfExtents();
@@ -406,8 +420,6 @@ public class OrientedBoundingBox {
         // Set the local origin cache directly from the eye location
         localOriginCache.set(eyeLocation.getX(), eyeLocation.getY(), eyeLocation.getZ());
 
-        // Get direction vector from the location and set the local direction cache
-        Vector dir = eyeLocation.getDirection();
         localDirCache.set(dir.getX(), dir.getY(), dir.getZ());
 
         // Transform origin to local space

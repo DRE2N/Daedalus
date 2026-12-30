@@ -1,11 +1,12 @@
 package com.magmaguy.freeminecraftmodels.customentity.core;
 
 import com.magmaguy.freeminecraftmodels.MetadataHandler;
-import com.magmaguy.freeminecraftmodels.api.ModeledEntityManager;
 import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -30,7 +31,8 @@ public class OBBHitDetection implements Listener {
 
     public static boolean applyDamage = false;
 
-    private static HashSet<Projectile> activeProjectiles = new HashSet<>();
+    /** Only arrows do harm to a model. The value is whether it was already stuck in a block the last time. */
+    private static final Map<Arrow, Boolean> activeProjectiles = new HashMap<>();
     private static BukkitTask projectileDetectionTask = null;
 
     /*@EventHandler(priority = EventPriority.LOWEST)
@@ -89,38 +91,62 @@ public class OBBHitDetection implements Listener {
             public void run() {
                 processPendingAttacks();
 
-                Iterator<Projectile> iter = activeProjectiles.iterator();
-                while (iter.hasNext()) {
-                    Projectile proj = iter.next();
-
-                    // 1) drop invalid projectiles
-                    if (!proj.isValid()) {
-                        iter.remove();
-                        continue;
-                    }
-
-                    // 2) scan against every modeled entity in the same world
-                    for (ModeledEntity entity : ModeledEntityManager.getAllEntities()) {
-                        if (entity.isIntangible() || entity.getWorld() == null ||
-                                !entity.getWorld().equals(proj.getWorld())) {
-                            continue;
-                        }
-
-                        // update the OBB to the entity's current position/orientation
-                        OrientedBoundingBox obb = entity.getHitboxComponent().getObbHitbox().update(entity.getLocation());
-                        if (obb.containsPoint(proj.getLocation())) {
-                            // hit! deal damage and stop scanning this projectile
-                            if (!entity.damage(proj)) break;
-
-                            // remove it from our set so we don't double‐hit
-                            iter.remove();
-                            proj.remove();
-                            break;
-                        }
-                    }
-                }
+                checkProjectiles();
             }
         }.runTaskTimer(MetadataHandler.PLUGIN, 0L, 1L);
+    }
+
+    /** A model that an arrow could hit in this tick. */
+    private record Target(ModeledEntity entity, Location location, double reach) {
+
+        private boolean isNear(Location point) {
+            return location.distanceSquared(point) <= reach * reach;
+        }
+    }
+
+    private static void checkProjectiles() {
+        // The same for all arrows, and only needed if one of them is still in the air
+        Map<World, List<Target>> targets = null;
+        Iterator<Map.Entry<Arrow, Boolean>> iter = activeProjectiles.entrySet().iterator();
+        while (iter.hasNext()) {
+            Map.Entry<Arrow, Boolean> entry = iter.next();
+            Arrow arrow = entry.getKey();
+            if (!arrow.isValid()) {
+                iter.remove();
+                continue;
+            }
+            // It can get stuck inside of a model, so it counts once more in there. After that it only lies around, but the
+            // block can break and let it fall
+            boolean stuck = arrow.isInBlock();
+            if (entry.setValue(stuck) && stuck) continue;
+
+            if (targets == null) targets = findTargets();
+            Location point = arrow.getLocation();
+            for (Target target : targets.getOrDefault(point.getWorld(), List.of())) {
+                if (!target.isNear(point) || target.entity.isRemoved()) continue;
+                // update the OBB to the entity's current position/orientation
+                if (!target.entity.getHitboxComponent().getObbHitbox().update(target.location).containsPoint(point)) continue;
+                // hit! deal damage and stop scanning this projectile
+                if (target.entity.damage(arrow)) {
+                    // remove it from our set so we don't double‐hit
+                    iter.remove();
+                    arrow.remove();
+                }
+                break;
+            }
+        }
+    }
+
+    private static Map<World, List<Target>> findTargets() {
+        Map<World, List<Target>> targets = new HashMap<>();
+        ModeledEntity.forEachLoaded(entity -> {
+            if (entity.isIntangible()) return;
+            Location location = entity.getLocation();
+            if (location == null || location.getWorld() == null) return;
+            targets.computeIfAbsent(location.getWorld(), ignored -> new ArrayList<>())
+                    .add(new Target(entity, location, entity.getHitboxComponent().getObbHitbox().getReach()));
+        });
+        return targets;
     }
 
     public static void shutdown() {
@@ -233,7 +259,7 @@ public class OBBHitDetection implements Listener {
 
     @EventHandler
     public void onProjectileCreate(ProjectileLaunchEvent event) {
-        activeProjectiles.add(event.getEntity());
+        if (event.getEntity() instanceof Arrow arrow) activeProjectiles.put(arrow, false);
     }
 
 }
