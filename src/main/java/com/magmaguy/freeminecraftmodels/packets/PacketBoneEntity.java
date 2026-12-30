@@ -19,6 +19,7 @@ import org.joml.Vector3f;
 public class PacketBoneEntity extends PacketEntity {
 
     private net.minecraft.world.item.ItemStack item;
+    private Color color = Color.WHITE;
 
     public PacketBoneEntity(Location location) {
         super(EntityTypes.ITEM_DISPLAY, location);
@@ -41,10 +42,21 @@ public class PacketBoneEntity extends PacketEntity {
         resendEntityDataForAll();
     }
 
-    public synchronized void setHorseLeatherArmorColor(Color color) {
+    public void setHorseLeatherArmorColor(Color color) {
+        colour(color);
+        sendChanges();
+    }
+
+    /** The viewers are told with the next change of its pose or by {@link #sendChanges()}, so that it takes only one packet. */
+    public synchronized void colour(Color color) {
+        if (color.equals(this.color)) return;
+        this.color = color;
         item = item.copy();
         item.set(DataComponents.DYED_COLOR, new DyedItemColor(color.asRGB()));
         synchedEntityData.set(DataAccessors.itemDisplay_itemStackData, item);
+    }
+
+    public void sendChanges() {
         sendChangedData();
     }
 

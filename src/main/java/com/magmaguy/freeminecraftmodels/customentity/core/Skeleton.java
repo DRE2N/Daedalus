@@ -173,6 +173,7 @@ public class Skeleton {
         skeletonWatchers.tick();
 
         // handle tint animation
+        boolean tinted = tinting;
         if (tinting) {
             tintCounter++;
 
@@ -182,13 +183,13 @@ public class Skeleton {
                 // At tintCounter=10: gAndB=255 -> Color(255,255,255) = white
                 int gAndB = (int) (255 - tintStrength * (10 - tintCounter) * 255.0 / 9.0);
                 Color tint = Color.fromRGB(255, gAndB, gAndB);
-                boneMap.values().forEach(b -> b.setHorseLeatherArmorColor(tint));
+                boneMap.values().forEach(b -> b.colour(tint));
             } else {
                 // after frame 10, either keep poofing (if dying) or finish
                 if (!modeledEntity.isDying()) {
                     // done
                     tinting = false;
-                    boneMap.values().forEach(b -> b.setHorseLeatherArmorColor(Color.WHITE));
+                    boneMap.values().forEach(b -> b.colour(Color.WHITE));
                 } else if (modeledEntity.isRemoved()) {
                     // entity gone, cancel
                     tinting = false;
@@ -203,6 +204,8 @@ public class Skeleton {
 
         if (getSkeletonWatchers().hasObservers()) {
             pass();
+            // Bones that did not move still have their colour to tell
+            if (tinted) boneMap.values().forEach(Bone::sendChanges);
         }
     }
 

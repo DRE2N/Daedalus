@@ -181,6 +181,14 @@ public class Bone {
             boneTransforms.getPacketDisplayEntity().setHorseLeatherArmorColor(color);
     }
 
+    void colour(Color color) {
+        if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().colour(color);
+    }
+
+    void sendChanges() {
+        if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().sendChanges();
+    }
+
     public void spawnParticles(Particle particle, double speed) {
         if (isHidden()) return;
         Location boneLocation;
