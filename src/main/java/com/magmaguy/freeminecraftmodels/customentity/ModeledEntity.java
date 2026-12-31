@@ -235,6 +235,16 @@ public class ModeledEntity {
         skeleton.setBonesHidden(bones, false);
     }
 
+    /**
+     * Leaves nothing of the model but these bones and what hangs on them, even if they hang on something that is gone. They
+     * stay where they belong. Hidden bones stay hidden.
+     *
+     * @param bones gets the names from Blockbench
+     */
+    public void showOnly(Predicate<String> bones) {
+        skeleton.showOnly(bones);
+    }
+
     /** Removes the model and leaves the entity it belongs to alone. */
     public void removeModel() {
         underlyingEntity = null;

@@ -29,6 +29,8 @@ public class Bone {
     private boolean posed = true;
     /** What was asked for, by any thread. */
     private volatile boolean hidden = false;
+    /** Like hidden, but what hangs on it can still be seen. */
+    private volatile boolean leftOut = false;
     /** What the viewers have been told. Follows with the next tick of the model. */
     private boolean withheld = false;
 
@@ -89,9 +91,17 @@ public class Bone {
         this.hidden = hidden;
     }
 
-    /** Whether it or a bone it hangs on is hidden. */
+    void setLeftOut(boolean leftOut) {
+        this.leftOut = leftOut;
+    }
+
+    /** Whether it or a bone it hangs on is hidden, or only itself is left out. */
     public boolean isHidden() {
-        return hidden || parent != null && parent.isHidden();
+        return leftOut || isTakenOff();
+    }
+
+    private boolean isTakenOff() {
+        return hidden || parent != null && parent.isTakenOff();
     }
 
     /**

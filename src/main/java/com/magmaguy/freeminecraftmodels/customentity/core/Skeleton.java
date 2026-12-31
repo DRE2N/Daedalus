@@ -160,6 +160,16 @@ public class Skeleton {
         visibilityChanged = true;
     }
 
+    /** @param bones gets the names from Blockbench. Only the matching bones and what hangs on them are left */
+    public void showOnly(Predicate<String> bones) {
+        for (Bone bone : boneMap.values()) {
+            boolean kept = false;
+            for (Bone part = bone; part != null && !kept; part = part.getParent()) kept = bones.test(part.getBoneBlueprint().getOriginalBoneName());
+            bone.setLeftOut(!kept);
+        }
+        visibilityChanged = true;
+    }
+
     private boolean tinting = false;
     private int tintCounter = 0;
     private volatile float tintStrength = 1;
