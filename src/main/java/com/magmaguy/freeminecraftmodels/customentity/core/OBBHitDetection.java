@@ -7,6 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -200,8 +201,11 @@ public class OBBHitDetection implements Listener {
             return;
         }
 
-        // Cancel the event to prevent interaction with blocks behind the entity
-        event.setCancelled(true);
+        // Nothing happens to the blocks behind the entity. Shields, bows and the like still have to go up against it.
+        event.setUseInteractedBlock(Event.Result.DENY);
+        if (event.getItem() == null || event.getItem().getMaxItemUseDuration(event.getPlayer()) <= 0) {
+            event.setUseItemInHand(Event.Result.DENY);
+        }
 
         // Trigger the right-click event on the modeled entity
         hitEntity.get().getInteractionComponent().callRightClickEvent(event.getPlayer());
