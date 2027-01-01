@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.UUID;
 
 public class Bone {
+    /** Hecate marks players with it once they have loaded the resource pack. */
+    private static final String PACK_LOADED = "erethon_skill_vfx_loaded";
+
     private final BoneBlueprint boneBlueprint;
     private final List<Bone> boneChildren = new ArrayList<>();
     private final Bone parent;
@@ -209,17 +212,20 @@ public class Bone {
         if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().sendChanges();
     }
 
+    /** Only for those without the resource pack. */
     public void spawnParticles(Particle particle, double speed) {
         if (isHidden()) return;
         Location boneLocation;
         if (boneTransforms.getPacketDisplayEntity() != null) {
             boneLocation = boneTransforms.getDisplayEntityTargetLocation();
-            if (boneLocation.getWorld() == null) return;
-            boneLocation.getWorld().spawnParticle(particle, boneLocation, 1, 1, 1, 1, speed);
         } else if (boneTransforms.getPacketArmorStandEntity() != null) {
             boneLocation = boneTransforms.getArmorStandTargetLocation();
-            if (boneLocation.getWorld() == null) return;
-            boneLocation.getWorld().spawnParticle(particle, boneLocation, 1, 1, 1, 1, speed);
+        } else {
+            return;
+        }
+        if (boneLocation.getWorld() == null) return;
+        for (Player viewer : boneLocation.getNearbyPlayers(32, seen -> !seen.hasMetadata(PACK_LOADED))) {
+            viewer.spawnParticle(particle, boneLocation, 1, 1, 1, 1, speed);
         }
     }
 
