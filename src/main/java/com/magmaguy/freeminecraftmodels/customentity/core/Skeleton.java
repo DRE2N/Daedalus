@@ -212,7 +212,7 @@ public class Skeleton {
                 } else {
                     // still dying: emit poofs every 5 ticks
                     if (tintCounter % 5 == 0) {
-                        boneMap.values().forEach(b -> b.spawnParticles(Particle.POOF, .1));
+                        boneMap.values().forEach(b -> b.spawnParticles(Particle.POOF, .1, getSkeletonWatchers()));
                     }
                 }
             }

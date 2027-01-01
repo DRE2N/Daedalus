@@ -212,8 +212,8 @@ public class Bone {
         if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().sendChanges();
     }
 
-    /** Only for those without the resource pack. */
-    public void spawnParticles(Particle particle, double speed) {
+    /** Only for viewers without the resource pack. Models tick on their own threads, where the world cannot be asked for players. */
+    void spawnParticles(Particle particle, double speed, SkeletonWatchers watchers) {
         if (isHidden()) return;
         Location boneLocation;
         if (boneTransforms.getPacketDisplayEntity() != null) {
@@ -224,8 +224,9 @@ public class Bone {
             return;
         }
         if (boneLocation.getWorld() == null) return;
-        for (Player viewer : boneLocation.getNearbyPlayers(32, seen -> !seen.hasMetadata(PACK_LOADED))) {
-            viewer.spawnParticle(particle, boneLocation, 1, 1, 1, 1, speed);
+        for (UUID id : watchers.getViewers()) {
+            Player viewer = Bukkit.getPlayer(id);
+            if (viewer != null && !viewer.hasMetadata(PACK_LOADED)) viewer.spawnParticle(particle, boneLocation, 1, 1, 1, 1, speed);
         }
     }
 
