@@ -18,6 +18,7 @@ import java.util.UUID;
 public final class Onlookers {
 
     private static volatile Map<World, List<Onlooker>> byWorld = Map.of();
+    private static volatile Map<UUID, Player> byId = Map.of();
 
     record Onlooker(Player player, UUID id, double x, double y, double z, double eyeY) {
 
@@ -33,12 +34,20 @@ public final class Onlookers {
     /** Only on the main thread. */
     public static void update() {
         Map<World, List<Onlooker>> next = new HashMap<>();
+        Map<UUID, Player> players = new HashMap<>();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Location location = player.getLocation();
             next.computeIfAbsent(location.getWorld(), ignored -> new ArrayList<>())
                     .add(new Onlooker(player, player.getUniqueId(), location.getX(), location.getY(), location.getZ(), location.getY() + player.getEyeHeight()));
+            players.put(player.getUniqueId(), player);
         }
         byWorld = next;
+        byId = players;
+    }
+
+    /** Who was online at the last tick, or null. The server's own list of players is not made for other threads. */
+    static Player player(UUID id) {
+        return byId.get(id);
     }
 
     static List<Onlooker> in(World world) {

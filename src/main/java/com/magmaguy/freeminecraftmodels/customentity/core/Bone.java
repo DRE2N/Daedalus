@@ -171,6 +171,11 @@ public class Bone {
 
     public void hideFrom(UUID playerUUID) {
         Player player = Bukkit.getPlayer(playerUUID);
+        if (player == null) forget(playerUUID);
+        else hideFrom(player);
+    }
+
+    void hideFrom(Player player) {
         if (boneTransforms.getPacketTextDisplayEntity() != null)
             boneTransforms.getPacketTextDisplayEntity().hideFrom(player);
         if (boneTransforms.getPacketArmorStandEntity() != null)

@@ -5,6 +5,7 @@ import com.magmaguy.freeminecraftmodels.customentity.core.SkeletonWatchers;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 public class ModeledEntityEvents implements Listener {
     @EventHandler
@@ -15,6 +16,11 @@ public class ModeledEntityEvents implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         SkeletonWatchers.onClientReset(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        SkeletonWatchers.onQuit(event.getPlayer().getUniqueId());
     }
 
     //todo: this solution was actually just planned for static models, and isn't functional yet, dynamic models can wander

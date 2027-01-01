@@ -22,11 +22,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class SkeletonWatchers implements Listener {
-    /** Counts how often the client of a player has dropped all of its entities. Written on the main thread, read by the clock. */
+    /**
+     * A number for the last time the client of a player has dropped all of its entities, for everybody who is online.
+     * Written on the main thread, read by the clock.
+     */
     private static final Map<UUID, Integer> clientResets = new ConcurrentHashMap<>();
+    /** No number comes twice, so that a model also notices somebody who left and came back in the meantime. */
+    private static final AtomicInteger resets = new AtomicInteger();
     /** The count at the time the model was shown to a viewer. */
     private final Map<UUID, Integer> shownAt = new ConcurrentHashMap<>();
     private final Skeleton skeleton;
@@ -116,7 +122,7 @@ public class SkeletonWatchers implements Listener {
             // do the actual hide/display
             exclusively(() -> getViewers().forEach(viewer -> {
                 hideFrom(viewer);
-                Player p = Bukkit.getPlayer(viewer);
+                Player p = Onlookers.player(viewer);
                 if (p != null) {
                     displayTo(p);
                 }
@@ -128,7 +134,12 @@ public class SkeletonWatchers implements Listener {
 
     /** The client removes all entities when its player respawns, so every model has to be sent to it again. */
     public static void onClientReset(UUID player) {
-        clientResets.merge(player, 1, Integer::sum);
+        clientResets.put(player, resets.incrementAndGet());
+    }
+
+    /** Or the numbers of everybody who was ever online would stay. */
+    public static void onQuit(UUID player) {
+        clientResets.remove(player);
     }
 
     private boolean hasForgotten(UUID viewer) {
@@ -289,12 +300,14 @@ public class SkeletonWatchers implements Listener {
     private void hideFrom(UUID uuid) {
         viewers.remove(uuid);
         shownAt.remove(uuid);
-        Player player = Bukkit.getPlayer(uuid);
+        // Asked once and not of the server: this also runs on the threads of the clock, and somebody who leaves in between
+        // would be there for one bone and gone for the next
+        Player player = Onlookers.player(uuid);
         if (player == null) {
             skeleton.getBones().forEach(bone -> bone.forget(uuid));
             return;
         }
-        skeleton.getBones().forEach(bone -> bone.hideFrom(uuid));
+        skeleton.getBones().forEach(bone -> bone.hideFrom(player));
         if (!player.isValid()) return;
         Entity entity = skeleton.getModeledEntity().getUnderlyingEntity();
         if (BedrockChecker.isBedrock(player) && !DefaultConfig.sendCustomModelsToBedrockClients && entity != null)

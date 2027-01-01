@@ -87,12 +87,21 @@ class SkeletonWatchersLockTest {
             case "getScheduler" -> scheduler;
             default -> null;
         }));
+        setOnline(Map.of(viewer, player));
     }
 
     @AfterEach
     void stop() throws ReflectiveOperationException {
         setServer(null);
         MetadataHandler.PLUGIN = null;
+        setOnline(Map.of());
+    }
+
+    /** The player is online, but in no world: nobody is around the model. */
+    private static void setOnline(Map<UUID, Player> players) throws ReflectiveOperationException {
+        Field field = Onlookers.class.getDeclaredField("byId");
+        field.setAccessible(true);
+        field.set(null, players);
     }
 
     private static class TestModel extends ModeledEntity {
