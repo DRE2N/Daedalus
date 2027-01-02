@@ -2,10 +2,12 @@ package com.magmaguy.freeminecraftmodels.customentity.core;
 
 import com.magmaguy.freeminecraftmodels.MetadataHandler;
 import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Arrow;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -19,6 +21,7 @@ import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -158,6 +161,24 @@ public class OBBHitDetection implements Listener {
     // Add these fields to your class
     private static final Map<UUID, Integer> swingDelay = new HashMap<>();
     private static final Map<UUID, Integer> timeout = new HashMap<>();
+    /** The tick in which the client of a player last hit somebody on its own. */
+    private static final Map<UUID, Integer> struck = new HashMap<>();
+
+    /** A body that is still falling over does not catch the blow for those behind it. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onAttackOfDead(PrePlayerAttackEntityEvent event) {
+        if (event.getAttacked() instanceof LivingEntity target && target.isDead()) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onAttack(PrePlayerAttackEntityEvent event) {
+        if (!applyDamage) struck.put(event.getPlayer().getUniqueId(), Bukkit.getCurrentTick());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        struck.remove(event.getPlayer().getUniqueId());
+    }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void playerAnimation(PlayerAnimationEvent event) {
@@ -167,6 +188,10 @@ public class OBBHitDetection implements Listener {
         }
 
         UUID playerId = event.getPlayer().getUniqueId();
+
+        // This swing already hit. A second hit would only take the charge away from the next one.
+        Integer hitAt = struck.get(playerId);
+        if (hitAt != null && Bukkit.getCurrentTick() - hitAt <= 1) return;
 
         // Set swing delay - we'll check in 2 ticks if this was actually a left click
         swingDelay.put(playerId, 2);

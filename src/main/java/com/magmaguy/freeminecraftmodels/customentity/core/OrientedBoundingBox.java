@@ -201,7 +201,7 @@ public class OrientedBoundingBox {
         Vector direction = location.getDirection();
         ClosestHit closest = new ClosestHit(maxDistance);
         ModeledEntity.forEachLoaded(entity -> {
-            if (entity.isIntangible()) return;
+            if (entity.isIntangible() || entity.isDying()) return;
             World world = entity.getWorld();
             if (world == null || !world.getName().equals(worldName)) return;
 
