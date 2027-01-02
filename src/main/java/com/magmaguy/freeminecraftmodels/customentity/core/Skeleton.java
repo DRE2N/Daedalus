@@ -6,6 +6,7 @@ import com.magmaguy.freeminecraftmodels.customentity.ModeledEntity;
 import com.magmaguy.freeminecraftmodels.dataconverter.BoneBlueprint;
 import com.magmaguy.freeminecraftmodels.dataconverter.SkeletonBlueprint;
 import com.magmaguy.freeminecraftmodels.packets.PacketBatch;
+import net.minecraft.world.item.ItemStack;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -68,7 +69,7 @@ public class Skeleton {
     private Stance stance;
 
     /** What turns or changes the model as a whole. */
-    private record Stance(float yaw, Quaternionfc rotation, boolean upsideDown, double scale, boolean mounted) {
+    private record Stance(float yaw, Quaternionfc rotation, Quaternionfc lean, boolean upsideDown, double scale, boolean mounted) {
     }
 
     /** Whether the whole model is somewhere else than in the last pass, not only parts of it. */
@@ -92,7 +93,7 @@ public class Skeleton {
         lastHeadPitch = pitch;
         lastHeadYaw = yaw;
         checkMovement(location);
-        Stance next = new Stance(location.getYaw(), modeledEntity.getRotation(), modeledEntity.isUpsideDown(), modeledEntity.getScaleModifier(), isMounted);
+        Stance next = new Stance(location.getYaw(), modeledEntity.getRotation(), modeledEntity.getLean(), modeledEntity.isUpsideDown(), modeledEntity.getScaleModifier(), isMounted);
         boolean changed = !next.equals(stance);
         stance = next;
         return changed;
@@ -113,6 +114,7 @@ public class Skeleton {
     }
 
     public void generateDisplays() {
+        if (modeledEntity.getAnimationComponent() != null) modeledEntity.getAnimationComponent().catchUp();
         place = getCurrentLocation();
         rootBone.generateDisplay();
         boneMap.values().forEach(bone -> {
@@ -158,6 +160,13 @@ public class Skeleton {
             if (bones.test(bone.getBoneBlueprint().getOriginalBoneName())) bone.setHidden(hidden);
         }
         visibilityChanged = true;
+    }
+
+    /** @param item null for the bones themselves */
+    public void showItem(Predicate<String> bones, ItemStack item, float size) {
+        for (Bone bone : boneMap.values()) {
+            if (bones.test(bone.getBoneBlueprint().getOriginalBoneName())) bone.showItem(item, size);
+        }
     }
 
     /** @param bones gets the names from Blockbench. Only the matching bones and what hangs on them are left */
@@ -233,7 +242,7 @@ public class Skeleton {
 
     private boolean isPassDue(boolean tinted) {
         // Whoever moves a model by itself needs every frame
-        boolean calm = !tinted && !modeledEntity.isTickedByOwner() && !modeledEntity.isDying() && !modeledEntity.getAnimationComponent().isBusy();
+        boolean calm = !tinted && !modeledEntity.isTickedByOwner() && !modeledEntity.isDying() && modeledEntity.getLean() == null && !modeledEntity.getAnimationComponent().isBusy();
         int wanted = passInterval(calm, skeletonWatchers.getNearest());
         if (wanted != passInterval) {
             passInterval = wanted;

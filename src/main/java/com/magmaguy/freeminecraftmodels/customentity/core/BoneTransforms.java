@@ -6,6 +6,7 @@ import com.magmaguy.freeminecraftmodels.packets.PacketBoneEntity;
 import com.magmaguy.freeminecraftmodels.packets.PacketTextDisplayEntity;
 import com.magmaguy.freeminecraftmodels.utils.TransformationMatrix;
 import net.kyori.adventure.text.Component;
+import net.minecraft.world.item.ItemStack;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
@@ -31,6 +32,9 @@ public class BoneTransforms {
     private PacketArmorStand packetArmorStandEntity = null;
     private PacketBoneEntity packetDisplayEntity = null;
     private PacketTextDisplayEntity packetTextDisplayEntity = null;
+    private final TransformationMatrix gripMatrix = new TransformationMatrix();
+    /** How large an item is in place of the bone, 0 while there is none. */
+    private volatile float itemSize = 0;
 
     public BoneTransforms(Bone bone, Bone parent) {
         this.bone = bone;
@@ -150,6 +154,7 @@ public class BoneTransforms {
     private void initializeDisplayEntityBone() {
         Location displayEntityLocation = getDisplayEntityTargetLocation();
         packetDisplayEntity = new PacketBoneEntity(displayEntityLocation);
+        packetDisplayEntity.setCulled(bone.getSkeleton().getModeledEntity().isCulled());
         packetDisplayEntity.initializeModel(bone.getBoneBlueprint().getModelID());
         //packetDisplayEntity.sendLocationAndRotationPacket(displayEntityLocation, getDisplayEntityRotation());
         placeDisplay();
@@ -158,6 +163,8 @@ public class BoneTransforms {
     private void rotateByEntityYaw() {
         //rotate by yaw amount
         if (parent == null) {
+            Quaternionfc lean = bone.getSkeleton().getModeledEntity().getLean();
+            if (lean != null) localMatrix.rotate(lean);
             Quaternionfc rotation = bone.getSkeleton().getModeledEntity().getRotation();
             if (rotation != null) {
                 localMatrix.rotate(rotation);
@@ -248,13 +255,27 @@ public class BoneTransforms {
      */
     void placeDisplay() {
         Location model = bone.getSkeleton().getPlace();
-        placement.follow(globalMatrix.getX() + model.getX(), globalMatrix.getY() + model.getY(), globalMatrix.getZ() + model.getZ(),
+        TransformationMatrix middle = globalMatrix;
+        float size = itemSize, scale = size > 0 ? size : 2.5f;
+        if (size > 0) {
+            // An item has its grip where the bone has its pivot
+            gripMatrix.set(globalMatrix);
+            gripMatrix.translateLocal(-pivot.x, -pivot.y, -pivot.z);
+            middle = gripMatrix;
+        }
+        placement.follow(middle.getX() + model.getX(), middle.getY() + model.getY(), middle.getZ() + model.getZ(),
                 model.getY() + ABOVE_GROUND, bone.getSkeleton().hasMoved());
         double[] rotation = globalMatrix.getRotation();
         // The client also turns the offset by the yaw of the display, which is always 180
         packetDisplayEntity.place(placement.x(), placement.y(), placement.z(),
                 new Vector3f(-placement.offsetX(), placement.offsetY(), -placement.offsetZ()),
-                -rotation[0], rotation[1], -rotation[2], (float) globalMatrix.getScaleX() * 2.5f);
+                -rotation[0], rotation[1], -rotation[2], (float) globalMatrix.getScaleX() * scale);
+    }
+
+    void showItem(ItemStack item, float size) {
+        if (packetDisplayEntity == null) return;
+        itemSize = item == null ? 0 : size;
+        packetDisplayEntity.show(item);
     }
 
     private void sendDisplayEntityUpdatePacket() {

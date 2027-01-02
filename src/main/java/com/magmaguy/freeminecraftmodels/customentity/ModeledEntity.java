@@ -18,7 +18,9 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.entity.*;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
@@ -196,6 +198,17 @@ public class ModeledEntity {
     }
 
     /** Turns the whole model freely, in place of the yaw of its location. */
+    private volatile Quaternionf lean;
+
+    /** Tilts the whole model around its feet on top of everything else, or not any more with null. */
+    public void setLean(Quaternionfc lean) {
+        this.lean = lean == null ? null : new Quaternionf(lean);
+    }
+
+    public Quaternionfc getLean() {
+        return lean;
+    }
+
     public void setRotation(Quaternionfc rotation) {
         this.rotation = new Quaternionf(rotation);
     }
@@ -243,6 +256,24 @@ public class ModeledEntity {
      */
     public void showOnly(Predicate<String> bones) {
         skeleton.showOnly(bones);
+    }
+
+    /**
+     * Shows an item in place of the cubes of some bones, such as the weapon somebody holds. Its grip sits on the pivot of the
+     * bone, the blade points up, and its flat sides look to the left and right of the model. Build the bone like that too,
+     * then the item fits into every animation and the cubes remain for those without one. Call it after {@link #spawn}.
+     *
+     * @param bones gets the names from Blockbench. They need cubes of their own
+     * @param item  null for the cubes
+     * @param size  1 is as large as in the hand of a player, if the model itself has that size
+     */
+    public void showItem(Predicate<String> bones, ItemStack item, double size) {
+        skeleton.showItem(bones, item == null || item.isEmpty() ? null : CraftItemStack.asNMSCopy(item), (float) size);
+    }
+
+    /** Whether the client leaves bones out whose middle is not on the screen. Too early for bones of several blocks. */
+    public boolean isCulled() {
+        return true;
     }
 
     /** Removes the model and leaves the entity it belongs to alone. */

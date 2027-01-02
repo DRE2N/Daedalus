@@ -4,6 +4,7 @@ import com.magmaguy.freeminecraftmodels.Daedalus;
 import com.magmaguy.freeminecraftmodels.config.DefaultConfig;
 import com.magmaguy.freeminecraftmodels.dataconverter.BoneBlueprint;
 import com.magmaguy.freeminecraftmodels.thirdparty.BedrockChecker;
+import net.minecraft.world.item.ItemStack;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -29,7 +30,7 @@ public class Bone {
     private final Vector3f animationRotation = new Vector3f();
     private float animationScale = -1;
     /** Whether the animation has moved it since the last pass. */
-    private boolean posed = true;
+    private volatile boolean posed = true;
     /** What was asked for, by any thread. */
     private volatile boolean hidden = false;
     /** Like hidden, but what hangs on it can still be seen. */
@@ -192,6 +193,11 @@ public class Bone {
         if (boneTransforms.getPacketTextDisplayEntity() != null) boneTransforms.getPacketTextDisplayEntity().forget(player);
         if (boneTransforms.getPacketArmorStandEntity() != null) boneTransforms.getPacketArmorStandEntity().forget(player);
         if (boneTransforms.getPacketDisplayEntity() != null) boneTransforms.getPacketDisplayEntity().forget(player);
+    }
+
+    void showItem(ItemStack item, float size) {
+        boneTransforms.showItem(item, size);
+        posed = true;
     }
 
     public void setHorseLeatherArmorColor(Color color) {

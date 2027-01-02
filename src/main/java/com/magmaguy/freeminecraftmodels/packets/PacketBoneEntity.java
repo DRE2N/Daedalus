@@ -7,6 +7,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -20,6 +21,9 @@ public class PacketBoneEntity extends PacketEntity {
 
     private net.minecraft.world.item.ItemStack item;
     private Color color = Color.WHITE;
+    /** Shown in place of the bone, or null. */
+    private ItemStack shown;
+    private boolean culled = true;
 
     public PacketBoneEntity(Location location) {
         super(EntityTypes.ITEM_DISPLAY, location);
@@ -30,9 +34,9 @@ public class PacketBoneEntity extends PacketEntity {
         synchedEntityData.set(DataAccessors.display_interpolationDelta, 0);
         synchedEntityData.set(DataAccessors.display_posRotInterpolationData, 1);
         synchedEntityData.set(DataAccessors.display_viewRangeData, 32f); // TODO: Configurable view range
-        // One block, and as much more as the bone can be away from its display
-        synchedEntityData.set(DataAccessors.display_widthData, (float) (1 + 2 * BonePlacement.REACH)); // TODO: Configurable width
-        synchedEntityData.set(DataAccessors.display_heightData, (float) (1 + BonePlacement.REACH)); // TODO: Configurable height
+        // One block, and as much more as the bone can be away from its display. Without a size the client always draws it
+        synchedEntityData.set(DataAccessors.display_widthData, culled ? (float) (1 + 2 * BonePlacement.REACH) : 0f); // TODO: Configurable width
+        synchedEntityData.set(DataAccessors.display_heightData, culled ? (float) (1 + BonePlacement.REACH) : 0f); // TODO: Configurable height
 
         item = new ItemStack(Items.LEATHER_HORSE_ARMOR);
         item.set(DataComponents.ITEM_MODEL, Identifier.parse(modelID));
@@ -60,7 +64,24 @@ public class PacketBoneEntity extends PacketEntity {
         this.color = color;
         item = item.copy();
         item.set(DataComponents.DYED_COLOR, new DyedItemColor(color.asRGB()));
-        synchedEntityData.set(DataAccessors.itemDisplay_itemStackData, item);
+        if (shown == null) synchedEntityData.set(DataAccessors.itemDisplay_itemStackData, item);
+    }
+
+    /** Before the model is set. */
+    public void setCulled(boolean culled) {
+        this.culled = culled;
+    }
+
+    /**
+     * Shows an item in place of the bone, as it lies in the hand of a player. The viewers are told with the next change of
+     * the pose.
+     *
+     * @param shown null for the bone itself
+     */
+    public synchronized void show(ItemStack shown) {
+        this.shown = shown;
+        synchedEntityData.set(DataAccessors.itemDisplay_itemStackData, shown == null ? item : shown);
+        synchedEntityData.set(DataAccessors.itemDisplay_viewContextData, (shown == null ? ItemDisplayContext.NONE : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).getId());
     }
 
     public void sendChanges() {

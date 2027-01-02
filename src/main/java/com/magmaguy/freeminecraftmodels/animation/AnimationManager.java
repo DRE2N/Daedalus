@@ -54,7 +54,11 @@ public class AnimationManager {
         current = states.get(AnimationStateType.SPAWN) != null
                 ? states.get(AnimationStateType.SPAWN)
                 : states.get(AnimationStateType.IDLE);
-        if (current != null) current.enter();
+        if (current != null) {
+            current.enter();
+            // Otherwise it would show up in the pose it was built in, before the first frame moves it.
+            skippedAnimation = current.getAnimation();
+        }
     }
 
     private void transitionTo(IAnimState target) {
